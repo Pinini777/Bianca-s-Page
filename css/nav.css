@@ -68,3 +68,14 @@
         padding-top: 3rem;
     }
 }
+
+/* Keep native color radios available to keyboard and assistive technology. */
+.color-radio { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.color-radio input {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.color-radio input:focus-visible + .swatch { outline: 3px solid #294f86; outline-offset: 3px; }

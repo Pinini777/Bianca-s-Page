@@ -1,146 +1,98 @@
 import { emotions } from './data.js';
 import { initSchedule, scrollToCurrentTime } from './schedule.js';
 
-// DOM Elements
-const welcomeSection = document.getElementById('welcome-section');
-const emotionsSection = document.getElementById('emotions-section');
-const verseSection = document.getElementById('verse-section');
-const scheduleSection = document.getElementById('schedule-section');
-
-const startBtn = document.getElementById('start-btn');
+const sections = {
+    welcome: document.getElementById('welcome-section'),
+    emotions: document.getElementById('emotions-section'),
+    schedule: document.getElementById('schedule-section'),
+    verse: document.getElementById('verse-section')
+};
 const emotionsGrid = document.getElementById('emotions-grid');
-const backBtn = document.getElementById('back-btn');
-const newVerseBtn = document.getElementById('new-verse-btn');
-
-const openScheduleBtn = document.getElementById('open-schedule-btn');
-const scheduleBackBtn = document.getElementById('schedule-back-btn');
-
-const homeBtnVerse = document.getElementById('home-btn-verse');
-const homeBtnSchedule = document.getElementById('home-btn-schedule');
-
 const verseText = document.getElementById('verse-text');
 const verseReference = document.getElementById('verse-reference');
-
-// State
+const lastVerse = new Map();
 let currentEmotion = null;
+let currentView = 'welcome';
 
-// Navigation Functions
-function switchSection(fromSection, toSection) {
-    fromSection.classList.remove('active');
-
-    // Wait for opacity transition to finish (500ms matches CSS --transition-medium)
-    setTimeout(() => {
-        fromSection.classList.add('hidden');
-        toSection.classList.remove('hidden');
-        // Force reflow
-        void toSection.offsetWidth;
-        toSection.classList.add('active');
-    }, 500);
-}
-
-// Initialization
-function init() {
-    renderEmotions();
-    setupEventListeners();
-    initSchedule();
+function switchSection(view, historyMode = 'push') {
+    if (!sections[view]) view = 'welcome';
+    if (view === 'verse' && !currentEmotion) view = 'emotions';
+    currentView = view;
+    for (const [name, section] of Object.entries(sections)) {
+        const active = name === view;
+        section.classList.toggle('hidden', !active);
+        section.classList.toggle('active', active);
+    }
+    if (view === 'verse') {
+        document.body.style.background = currentEmotion.theme.background;
+        sections.verse.style.color = currentEmotion.theme.textColor || '';
+    } else {
+        document.body.style.removeProperty('background');
+        document.body.style.removeProperty('color');
+    }
+    if (historyMode !== 'none') {
+        history[historyMode === 'replace' ? 'replaceState' : 'pushState'](null, '', `#${view}`);
+    } else if (location.hash !== `#${view}`) {
+        history.replaceState(null, '', `#${view}`);
+    }
+    sections[view].focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    if (view === 'schedule') scrollToCurrentTime();
 }
 
 function renderEmotions() {
-    emotionsGrid.innerHTML = '';
+    emotionsGrid.replaceChildren();
     emotions.forEach(emotion => {
-        const card = document.createElement('div');
+        const card = document.createElement('button');
+        card.type = 'button';
         card.className = 'emotion-card';
-        // Add icon
-        card.innerHTML = `
-            <div class="emotion-icon">${emotion.icon}</div>
-            <span class="emotion-label">${emotion.label}</span>
-        `;
-        card.addEventListener('click', () => handleEmotionSelect(emotion));
+        const icon = document.createElement('span');
+        icon.className = 'emotion-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = emotion.icon;
+        const label = document.createElement('span');
+        label.className = 'emotion-label';
+        label.textContent = emotion.label;
+        card.append(icon, label);
+        card.addEventListener('click', () => {
+            currentEmotion = emotion;
+            showRandomVerse(emotion);
+            switchSection('verse');
+        });
         emotionsGrid.appendChild(card);
     });
 }
 
-function setupEventListeners() {
-    startBtn.addEventListener('click', () => {
-        switchSection(welcomeSection, emotionsSection);
-    });
-
-    backBtn.addEventListener('click', () => {
-        // Reset theme
-        document.body.style.background = 'var(--color-bg)';
-        document.body.style.color = 'var(--color-text-main)';
-
-        switchSection(verseSection, emotionsSection);
-        currentEmotion = null;
-    });
-
-    newVerseBtn.addEventListener('click', () => {
-        if (currentEmotion) {
-            showRandomVerse(currentEmotion);
-        }
-    });
-
-    // Schedule Navigation
-    openScheduleBtn.addEventListener('click', () => {
-        switchSection(emotionsSection, scheduleSection);
-        // Auto-scroll to current time after transition
-        setTimeout(() => {
-            scrollToCurrentTime();
-        }, 600);
-    });
-
-    scheduleBackBtn.addEventListener('click', () => {
-        switchSection(scheduleSection, emotionsSection);
-    });
-    
-    homeBtnVerse.addEventListener('click', () => {
-         // Reset theme
-         document.body.style.background = 'var(--color-bg)';
-         document.body.style.color = 'var(--color-text-main)';
-         currentEmotion = null;
-         
-        switchSection(verseSection, welcomeSection);
-    });
-
-    homeBtnSchedule.addEventListener('click', () => {
-        switchSection(scheduleSection, welcomeSection);
-    });
-}
-
-function handleEmotionSelect(emotion) {
-    currentEmotion = emotion;
-    applyTheme(emotion.theme);
-    showRandomVerse(emotion);
-    switchSection(emotionsSection, verseSection);
-}
-
-function applyTheme(theme) {
-    document.body.style.background = theme.background;
-    // We might want to adjust text color based on background, but for now we keep it simple or use the theme's text color if provided
-    if (theme.textColor) {
-        verseSection.style.color = theme.textColor;
-        // Update buttons to match theme if needed
-    }
-}
-
 function showRandomVerse(emotion) {
-    const verses = emotion.verses;
-    const randomIndex = Math.floor(Math.random() * verses.length);
-    const verse = verses[randomIndex];
-
-    // Animate out
-    verseText.style.opacity = 0;
-    verseReference.style.opacity = 0;
-
-    setTimeout(() => {
-        verseText.textContent = `"${verse.text}"`;
-        verseReference.textContent = verse.reference;
-
-        // Animate in
-        verseText.style.opacity = 1;
-        verseReference.style.opacity = 1;
-    }, 300);
+    const { verses, id } = emotion;
+    let index = Math.floor(Math.random() * verses.length);
+    if (verses.length > 1 && index === lastVerse.get(id)) index = (index + 1) % verses.length;
+    lastVerse.set(id, index);
+    verseText.textContent = `"${verses[index].text}"`;
+    verseReference.textContent = verses[index].reference;
+    verseText.style.opacity = '1';
+    verseReference.style.opacity = '1';
 }
 
-// Start the app
-init();
+document.getElementById('start-btn').addEventListener('click', () => switchSection('emotions'));
+document.getElementById('back-btn').addEventListener('click', () => switchSection('emotions'));
+document.getElementById('new-verse-btn').addEventListener('click', () => {
+    if (currentView === 'verse' && currentEmotion) showRandomVerse(currentEmotion);
+});
+document.getElementById('open-schedule-btn').addEventListener('click', () => switchSection('schedule'));
+document.getElementById('schedule-back-btn').addEventListener('click', () => switchSection('emotions'));
+for (const id of ['home-btn-verse', 'home-btn-schedule']) {
+    document.getElementById(id).addEventListener('click', () => {
+        currentEmotion = null;
+        switchSection('welcome');
+    });
+}
+window.addEventListener('popstate', () => switchSection(location.hash.slice(1) || 'welcome', 'none'));
+window.addEventListener('hashchange', () => {
+    const target = location.hash.slice(1) || 'welcome';
+    if (target !== currentView) switchSection(target, 'none');
+});
+
+renderEmotions();
+initSchedule();
+switchSection(location.hash.slice(1) || 'welcome', 'replace');

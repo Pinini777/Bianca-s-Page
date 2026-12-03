@@ -19,10 +19,10 @@
 <body>
 
     <!-- Welcome Section -->
-    <section id="welcome-section" class="view active">
+    <section id="welcome-section" class="view active" tabindex="-1">
         <div class="content-wrapper">
             <div class="image-container fade-in-up">
-                <img src="BIANCAPINOINICIO.jpg" alt="Bienvenida" class="welcome-image">
+                <img src="BIANCAPINOINICIO.jpg" alt="Ilustración de una pareja y un pájaro" class="welcome-image">
             </div>
             <div class="text-container fade-in-up delay-1">
                 <h1 id="welcome-title">Para mamorcito</h1>
@@ -33,7 +33,7 @@
     </section>
 
     <!-- Emotions Section -->
-    <section id="emotions-section" class="view hidden">
+    <section id="emotions-section" class="view hidden" tabindex="-1">
         <div class="content-wrapper">
             <h2 class="section-title fade-in">¿Qué hay en tu corazón?</h2>
             <div id="emotions-grid" class="emotions-grid">
@@ -48,7 +48,7 @@
     </section>
 
     <!-- Schedule Section -->
-    <section id="schedule-section" class="view hidden">
+    <section id="schedule-section" class="view hidden" tabindex="-1">
         <div class="schedule-container">
             <header class="schedule-header">
                 <button id="schedule-back-btn" class="btn-icon" aria-label="Volver">←</button>
@@ -102,9 +102,9 @@
     </section>
 
     <!-- Event Modal -->
-    <dialog id="event-modal" class="glass-modal">
+    <dialog id="event-modal" class="glass-modal" aria-labelledby="event-modal-title">
         <form id="event-form" method="dialog">
-            <h3>Nuevo Evento</h3>
+            <h3 id="event-modal-title">Nuevo Evento</h3>
             
             <div class="form-group">
                 <label for="event-title">Actividad</label>
@@ -136,27 +136,27 @@
             </div>
 
             <div class="form-group">
-                <label>Color</label>
-                <div class="color-options">
+                <span id="event-color-label">Color</span>
+                <div class="color-options" role="group" aria-labelledby="event-color-label">
                     <label class="color-radio">
                         <input type="radio" name="event-color" value="blue" checked>
-                        <span class="swatch blue"></span>
+                        <span class="swatch blue" aria-hidden="true"></span><span class="visually-hidden">Azul</span>
                     </label>
                     <label class="color-radio">
                         <input type="radio" name="event-color" value="pink">
-                        <span class="swatch pink"></span>
+                        <span class="swatch pink" aria-hidden="true"></span><span class="visually-hidden">Rosa</span>
                     </label>
                     <label class="color-radio">
                         <input type="radio" name="event-color" value="green">
-                        <span class="swatch green"></span>
+                        <span class="swatch green" aria-hidden="true"></span><span class="visually-hidden">Verde</span>
                     </label>
                     <label class="color-radio">
                         <input type="radio" name="event-color" value="orange">
-                        <span class="swatch orange"></span>
+                        <span class="swatch orange" aria-hidden="true"></span><span class="visually-hidden">Naranja</span>
                     </label>
                     <label class="color-radio">
                         <input type="radio" name="event-color" value="purple">
-                        <span class="swatch purple"></span>
+                        <span class="swatch purple" aria-hidden="true"></span><span class="visually-hidden">Violeta</span>
                     </label>
                 </div>
             </div>
@@ -172,7 +172,7 @@
     </dialog>
 
     <!-- Verse Section -->
-    <section id="verse-section" class="view hidden">
+    <section id="verse-section" class="view hidden" tabindex="-1">
         <div class="verse-container">
             <button id="home-btn-verse" class="btn-icon top-left" aria-label="Volver al inicio">
                 <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -180,7 +180,7 @@
                 </svg>
             </button>
             <div class="verse-card fade-in-scale">
-                <div class="verse-content">
+                <div class="verse-content" aria-live="polite" aria-atomic="true">
                     <p id="verse-text" class="verse-text">"Jehová es mi pastor; nada me faltará."</p>
                     <p id="verse-reference" class="verse-reference">Salmos 23:1</p>
                 </div>
