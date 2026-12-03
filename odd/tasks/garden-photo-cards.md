@@ -1,0 +1,39 @@
+# Jardín de cartas and interactive memory cards
+Objective: apply the selected Garden design to the real four-view app and add a touch-triggered photo-card cycle, without Advent or deployment.
+Branch: feat/garden-photo-cards. Delivery: ask-on-risk, local implementation only. Baseline: 2f6591e (published runtime75c3f87). Runner: existing isolated Node/Playwright/Edge browser suite. Forecast: about1100authored lines excluding generated photo assets.
+
+## Specs
+### S1 — Apply the selected aesthetic
+User: "Me gusta mucho la estetica de "jARDIN DE CARTAS"" and "Aplica la estetica a la pagina que ya esta".
+Apply the chosen full-site Garden reference to Welcome, Emotions, Verse and the actual Schedule. Preserve real Firebase integration, schema, user data, safety/error handling, existing hash navigation, exact verse catalog and native keyboard controls. Do not copy mockup-only event data or replace the schedule with a demo. Reference: Codex visualization design-studies/full-site/garden/.
+
+### S2 — Interactive memories
+User: "Me gustaria que junto con la carta de la ilustracion, se agregaran cartas interactivas con fotos mias y de mi novia que al tocar vayan cambiando con una animacion hasta volver a la ilustracion".
+Keep the original illustration as the first and returning card in a deck of supplied photographs. Touch/click and keyboard advance with a short deliberate card animation, no autoplay. Expose current-card status, an explicit return to the illustration, reduced-motion behavior, bounded rapid-click behavior and safe image-load failure. Preserve originals; web copies should be orientation-correct, sized reasonably and free of EXIF/location metadata. Load only the current/next image rather than all originals at startup.
+
+### S3 — Exclusion
+User: "el calendario de adviento lo dejamos para luego".
+No Advent section, button, placeholder or calendar implementation in this change. No remote deployment or photo upload is authorized by the earlier three-basic-commit-only publication approval.
+
+### S4 — Supplied photographs
+User: "estan en la carpeta [images](images/)".
+Resolved source: the runtime workspace images/ directory, one level above the Git repository. Use ordinary supplied image memories only; exclude the unrelated PDF and non-photo/sensitive documents. Preserve all source files. Prepare local assets only, not public transfer. Do not invent identities, dates or private captions from filenames.
+
+## Tasks
+- T1 [S1,S3] delegated: real-app Garden layout/styles/navigation presentation plus regression tests; status: complete; route reason: two independent behavior units with disjoint surfaces launched together; commit: ae0a034. Risk: none; existing view contracts retained. RED missing header observed; GREEN new responsive check and21existing tests.
+- T2 [S2,S4] delegated: photo inspection/preparation, isolated card component and its browser tests; status: complete; route reason: independent photo component/assets/tests with disjoint surfaces; commit: 3a36919. Risk: item4 (image decoding/animation/input ordering). Four focused browser checks passed; behavior RED unavailable due initial browser sandbox failure, not claimed.
+- T3 [S1-S4] inline: integrate component, reconcile docs/design guide, run full browser seam checks and one independent risk4 verification; status: complete; commit: 3a36919. Integration RED observed0cards versus1required; GREEN33/33finalbrowser checks plus4/4independentprobes, now durable regressions. Risk: item4 (image decoding/animation/input ordering), independently verified without blockers.
+
+## Log
+- L1 User request, verbatim: "Me gusta mucho la estetica de "jARDIN DE CARTAS"
+Me gustaria que junto con la carta de la ilustracion, se agregaran cartas interactivas con fotos mias y de mi novia que al tocar vayan cambiando con una animacion hasta volver a la ilustracion
+Aplica la estetica a la pagina que ya esta, el calendario de adviento lo dejamos para luego. Piensa fuerte".
+- L2 User asset locator, verbatim: "estan en la carpeta [images](images/)". Initial lookup inside Git root was wrong; authoritative source is the outer runtime workspace images/. No files were changed during those reads.
+- L3 Preserve pre-existing modified AGENTS.md and untracked skills/tool state/CLAUDE.md/.gitignore. No Git clean/reset/stash, no Firebase access and no publishing. RDD globally off remains respected. User-selected delegated model gpt-6.1-terra.
+- L4 Worker handoffs:150web copies,29.3MB, no exact duplicates; excluded1screenshot and PDF. Worker verified all151original hashes unchanged, zero orientation mismatches, no metadata in web copies and original illustration unchanged. Contact sheets/inventory retained outside repository under Codex visualizations/photo-review. T1 retained actual Firebase schedule/grid and exact verse catalog.
+- L5 Parent integration imports/initializes the idempotent deck, links scoped CSS, reuses the existing host, moves manifest fixtures before module navigation, and removes double framing. Added cancellation of in-flight card animation on reset/repeated activation/reduced-motion changes. README documents static photo visibility and no publication authorization. Full isolated suite and independent risk4 probes pending.
+- L6 Final verification: node --test tests/*.test.cjs passed33/33 in isolated Edge, including21baseline regressions; node --check passed for app/photo-deck/memories, scoped diff check passed. First integration suite failed because the old reduced-motion test targeted the replaced .welcome-image class; updated it to the real #photo-deck img. A dynamic media-change probe initially asserted before the browser delivered its change event; it now waits for cancellation while deliberately extending animation duration to avoid a false pass. No production logic was relaxed to satisfy tests.
+- L7 Independent terra verifier: S1-S4 met within stated evidence bounds, no blockers. Four own probes cover reverse decode ordering, stale rejection after reset, dynamic reduced motion, navigation/keyboard, failed photo fallback and bounded startup. Independent asset scan found150unique bounded JPEGs without EXIF/XMP; parent rechecked all151source hashes. Protected schedule/data/Firebase/gridCSS/illustration match baseline. Full WCAG, screen reader, production authorization/rules and exhaustive manual150photo-cycle checks were not performed.
+- L8 Parent inspected12finaldesktop/mobile captures, including fourviews, illustration/photo and eventmodal; kept artifacts outside repository in Codex visualizations/garden-applied. Known accessible verifier/temp screenshot scratch removed with checked absolute paths; sandbox-ephemeral scratch was inaccessible and left to runtime cleanup. Contact sheets/hash inventory retained in photo-review.
+- L9 Delivery: local-only branch feat/garden-photo-cards. ae0a034 holds the complete presentation replacement (784authoredchangedlines; coherent stylesheet replacement, not artificially split);3a36919 holds cards/integration/tests/docs (326authoredchangedlines excluding generated602linemanifest and150JPEGs). Total1110authoredruntime/test/design lines before tracking document. No push, PR, hosting or cloud access. Native review remains globally disabled; informational assessment could not resolve unrelated untracked inventory, so no native approval is claimed or lifecycle started. Independent risk4 checks remain valid.
+- L10 Existing local AGENTS.md/CLAUDE.md were reconciled with the chosen Garden direction, gallery/privacy contract and deferred Advent, preserving their prior content. They and pre-existing skills/tool state remain outside these feature commits, rather than blindly staging unrelated pending work. No remaining implementation step; future publication requires explicit photo/destination/session authorization.
