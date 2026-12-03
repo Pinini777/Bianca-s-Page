@@ -6,11 +6,6 @@
     <title>Mochi's Page</title>
     <meta name="description" content="Un refugio de paz y promesas bíblicas para ti.">
     
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    
     <!-- Styles -->
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/schedule.css">
@@ -18,16 +13,28 @@
 </head>
 <body>
 
+    <header class="site-header">
+        <a class="brand" href="#welcome"><span aria-hidden="true">♡</span> Mochi's Page</a>
+        <nav aria-label="Navegación principal">
+            <a href="#welcome">Inicio</a>
+            <a href="#emotions">Mi refugio</a>
+            <a href="#schedule">Agenda</a>
+        </nav>
+    </header>
+
     <!-- Welcome Section -->
     <section id="welcome-section" class="view active" tabindex="-1">
         <div class="content-wrapper">
-            <div class="image-container fade-in-up">
-                <img src="BIANCAPINOINICIO.jpg" alt="Ilustración de una pareja y un pájaro" class="welcome-image">
-            </div>
+            <figure class="image-container">
+                <div id="photo-deck"><img src="BIANCAPINOINICIO.jpg" width="775" height="1024" alt="Ilustración de una pareja y un pájaro" class="welcome-image"></div>
+                <figcaption>Un lugarcito para nosotros.</figcaption>
+            </figure>
             <div class="text-container fade-in-up delay-1">
+                <p class="garden-note">✿ &nbsp; Un espacio para cada día</p>
                 <h1 id="welcome-title">Para mamorcito</h1>
-                <p id="welcome-body">Hice esto para que nunca olvides el inmenso amor que Dios te tiene. En todo momento, el tiene una palabra para tu corazón. Te amo muchomuchote.</p>
-                <button id="start-btn" class="btn-primary">¿Cómo te sentis hoy?</button>
+                <p id="welcome-body">Hice esto para que nunca olvides el inmenso amor que Dios te tiene. En todo momento, Él tiene una palabra para tu corazón. Te amo muchomuchote.</p>
+                <button id="start-btn" class="btn-primary">¿Cómo te sentís hoy?</button>
+                <div class="home-links"><a href="#schedule">Nuestra agenda ↗</a></div>
             </div>
         </div>
     </section>
@@ -35,12 +42,14 @@
     <!-- Emotions Section -->
     <section id="emotions-section" class="view hidden" tabindex="-1">
         <div class="content-wrapper">
-            <h2 class="section-title fade-in">¿Qué hay en tu corazón?</h2>
+            <p class="garden-note">Tu refugio</p>
+            <h2 class="section-title">¿Qué hay en tu corazón?</h2>
+            <p class="section-description">Elegí lo que más se acerque a cómo te sentís. Hay una palabra para acompañarte.</p>
             <div id="emotions-grid" class="emotions-grid">
                 <!-- Emotions will be injected here by JS -->
             </div>
             
-            <div class="schedule-access fade-in delay-2" style="margin-top: 3rem;">
+            <div class="schedule-access">
                 <p>Para organizarnos joju</p>
                 <button id="open-schedule-btn" class="btn-secondary">Ver Horario Semanal</button>
             </div>
@@ -179,7 +188,10 @@
                     <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />
                 </svg>
             </button>
-            <div class="verse-card fade-in-scale">
+            <div class="verse-card">
+                <div class="verse-flower" aria-hidden="true">❧</div>
+                <p class="garden-note" id="verse-emotion"></p>
+                <h2>Una palabra para vos</h2>
                 <div class="verse-content" aria-live="polite" aria-atomic="true">
                     <p id="verse-text" class="verse-text">"Jehová es mi pastor; nada me faltará."</p>
                     <p id="verse-reference" class="verse-reference">Salmos 23:1</p>

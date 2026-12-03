@@ -1,0 +1,39 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { withPage } = require('./browser-helpers.cjs');
+
+test('Garden navigation and real views remain usable at mobile, tablet and desktop widths', async () => {
+  await withPage(async page => {
+    for (const width of [375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('http://bianca.test/#welcome');
+      await page.locator('header nav a[href="#welcome"]').waitFor();
+      assert.equal(await page.locator('#photo-deck img').getAttribute('src'), 'BIANCAPINOINICIO.jpg');
+      for (const [link, section] of [['#emotions', '#emotions-section'], ['#schedule', '#schedule-section'], ['#welcome', '#welcome-section']]) {
+        await page.locator(`header nav a[href="${link}"]`).click();
+        assert.equal(await page.locator(section).isVisible(), true);
+        assert.equal(await page.locator(`header nav a[href="${link}"]`).getAttribute('aria-current'), 'page');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width} ${link}`);
+      }
+      await page.locator('#start-btn').click();
+      assert.equal(await page.locator('.emotion-card').count(), 12);
+      await page.locator('.emotion-card').first().click();
+      assert.equal(await page.locator('#verse-section').isVisible(), true);
+      assert.notEqual(await page.locator('#verse-text').innerText(), '');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width} verse`);
+      await page.locator('#back-btn').click();
+      assert.equal(await page.locator('#emotions-section').isVisible(), true);
+      await page.locator('header nav a[href="#schedule"]').click();
+      assert.equal(await page.locator('.time-slot').count(), 24);
+      await page.locator('#view-week-btn').click();
+      assert.equal(await page.locator('#weekly-header').isVisible(), true);
+      await page.locator('#view-day-btn').click();
+      await page.locator('#add-event-btn').click();
+      assert.equal(await page.locator('#event-form').isVisible(), true);
+      await page.locator('#cancel-event-btn').click();
+      await page.goBack();
+      assert.equal(await page.locator('#emotions-section').isVisible(), true);
+      assert.equal(await page.locator('a, button').filter({hasText: /adviento/i}).count(), 0);
+    }
+  });
+});

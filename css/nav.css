@@ -1,81 +1,14 @@
-/* Mobile Navigation Improvement */
-.top-left {
-    position: absolute;
-    top: 2rem;
-    left: 2rem;
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    min-width: 44px;
-    height: 3rem;
-    min-height: 44px;
-    padding: 0;
-    background: rgba(255, 255, 255, 0.4);
-    border-radius: 50%;
-    cursor: pointer;
-    border: none;
-    color: var(--color-text-main);
-    transition: transform 0.3s ease, background 0.3s ease;
-    z-index: 100; /* Ensure it's above other elements */
-    backdrop-filter: blur(5px);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-}
-
-.top-left:hover {
-    transform: scale(1.1);
-    background: rgba(255, 255, 255, 0.7);
-}
-
-.top-left:active {
-    transform: scale(0.95);
-    background: rgba(255, 175, 204, 0.3); /* Feedback al tocar */
-}
-
-.home-icon {
-    display: block;
-    width: 1.35rem;
-    height: 1.35rem;
-    fill: currentColor;
-}
-
-#home-btn-schedule {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 0;
-}
-
-.top-left:focus-visible {
-    outline: 3px solid rgba(74, 144, 226, 0.7);
-    outline-offset: 3px;
-}
-
-/* Ensure content doesn't overlap with the button on mobile */
-@media (max-width: 768px) {
-    .top-left {
-        position: absolute; /* O fixed si quieres que flote siempre */
-        top: 1rem;
-        left: 1rem;
-        font-size: 1.6rem;
-        padding: 10px;
-        background: rgba(255, 255, 255, 0.6); /* Más opaco para leer mejor */
-    }
-    
-    #verse-section .verse-container {
-        padding-top: 3rem;
-    }
-}
-
-/* Keep native color radios available to keyboard and assistive technology. */
+/* Navigation controls and garden surfaces for the real time grid. */
+.top-left, #home-btn-schedule { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-soft); border-radius: 50%; background: white; color: var(--color-text-main); }
+.top-left { position: absolute; left: 0; top: 0; }
+.home-icon { display: block; width: 1.35rem; height: 1.35rem; fill: currentColor; }
 .color-radio { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; }
-.color-radio input {
-    display: block;
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-}
-.color-radio input:focus-visible + .swatch { outline: 3px solid #294f86; outline-offset: 3px; }
+.color-radio input { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; }
+.color-radio input:focus-visible + .swatch { outline: 3px solid #35694b; outline-offset: 3px; }
+#schedule-section { width: min(100% - 96px, 1144px); padding: 38px 0 70px; overflow: visible; }
+.schedule-container { height: min(76vh, 820px); min-height: 480px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 28px #a8758517; }
+.schedule-header, .week-nav { background: #eaf1e9; }
+.view-btn, .nav-arrow, .day-tab, .btn-icon { min-width: 44px; min-height: 44px; }
+.view-btn.active, .day-tab.active { background: var(--garden-sage); color: white; }
+.glass-modal { border: 1px solid var(--border-soft); background: white; color: var(--color-text-main); max-height: 90vh; overflow-y: auto; }
+@media (max-width: 700px) { #schedule-section { width: calc(100% - 40px); padding: 28px 0 50px; } .verse-container { padding-top: 55px; } }

@@ -23,12 +23,9 @@ function switchSection(view, historyMode = 'push') {
         section.classList.toggle('hidden', !active);
         section.classList.toggle('active', active);
     }
-    if (view === 'verse') {
-        document.body.style.background = currentEmotion.theme.background;
-        sections.verse.style.color = currentEmotion.theme.textColor || '';
-    } else {
-        document.body.style.removeProperty('background');
-        document.body.style.removeProperty('color');
+    for (const link of document.querySelectorAll('.site-header nav a')) {
+        if (link.hash === `#${view === 'verse' ? 'emotions' : view}`) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
     }
     if (historyMode !== 'none') {
         history[historyMode === 'replace' ? 'replaceState' : 'pushState'](null, '', `#${view}`);
@@ -56,6 +53,7 @@ function renderEmotions() {
         card.append(icon, label);
         card.addEventListener('click', () => {
             currentEmotion = emotion;
+            document.getElementById('verse-emotion').textContent = `${emotion.icon} ${emotion.label}`;
             showRandomVerse(emotion);
             switchSection('verse');
         });
