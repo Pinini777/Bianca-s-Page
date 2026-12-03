@@ -36,6 +36,34 @@ test('an older pending save never closes a newer event draft', async () => withP
     assert.equal(await page.evaluate(() => window.__fixture.events[1].title), 'Second');
 }, { events: [event, { ...event, id: 'two', title: 'Second', start: '11:00', end: '12:00' }] }));
 
+test('an empty SDK cache preserves the last server-confirmed custom cache', async () => withPage(async page => {
+    await schedule(page);
+    await page.locator('.day-tab').nth(1).click();
+    assert.equal(await page.locator('.event-card').count(), 1);
+    assert.equal(await page.locator('#add-event-btn').isDisabled(), true);
+    assert.equal(await page.evaluate(() => localStorage.getItem('refugio_schedule_cache')), JSON.stringify([event]));
+}, { mode: 'cache', storage: { refugio_schedule_cache: JSON.stringify([event]) } }));
+
+test('a delayed failed save leaves a newer draft and its errors untouched', async () => withPage(async page => {
+    await schedule(page);
+    await page.locator('.day-tab').nth(1).click();
+    await page.locator('.event-card').first().click();
+    await page.evaluate(() => { window.__fixture.delayWrite = true; });
+    await page.locator('#event-title').fill('Failed first');
+    await page.locator('#save-event-btn').click();
+    await page.waitForFunction(() => typeof window.__fixture.releaseWrite === 'function');
+    await page.keyboard.press('Escape');
+    await page.locator('.event-card').nth(1).click();
+    await page.locator('#event-title').fill('Unsaved second');
+    await page.evaluate(() => window.__fixture.releaseWrite());
+    await page.waitForFunction(() => !document.querySelector('#save-event-btn').disabled);
+    assert.equal(await page.locator('#event-modal').evaluate(el => el.open), true);
+    assert.equal(await page.locator('#event-title').inputValue(), 'Unsaved second');
+    assert.equal(await page.locator('#event-error').textContent(), '');
+    assert.equal(await page.evaluate(() => window.__fixture.events[0].title), event.title);
+    assert.equal(await page.evaluate(() => window.__fixture.writes), 0);
+}, { mode: 'write-error', events: [event, { ...event, id: 'two', title: 'Second', start: '11:00', end: '12:00' }] }));
+
 test('mobile edit dialog can be cancelled by touch after keyboard activation', async () => withPage(async page => {
     await schedule(page);
     await page.locator('.day-tab').nth(1).click();
