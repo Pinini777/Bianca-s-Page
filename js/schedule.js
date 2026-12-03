@@ -1,7 +1,13 @@
 // Schedule Logic
 
 // State
-import { db, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from './firebase-config.js';
+let firebase;
+let connected = false;
+let busy = false;
+let generation = 0;
+let unsubscribe;
+let status, retry, eventError;
+let modalSession = 0;
 
 // State
 let currentDay = new Date().getDay(); // 0 = Sun
@@ -48,6 +54,7 @@ const idInput = document.getElementById('event-id');
 // --- Initialization ---
 
 export function initSchedule() {
+    setupStatus();
     renderTimeColumn();
     renderDayNavigation();
     loadEvents(); 
@@ -152,6 +159,7 @@ function changeDay(index) {
     if (currentView === 'day') {
         updateView();
     }
+    updateClock();
 }
 
 function switchView(view) {
@@ -172,6 +180,7 @@ function switchView(view) {
     }
 
     renderEvents();
+    updateClock();
 }
 
 function updateView() {
@@ -227,7 +236,9 @@ function renderEvents() {
     }
 
     eventsToRender.forEach(event => {
-        const el = document.createElement('div');
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.setAttribute('aria-label', `${event.title}, ${event.start} - ${event.end}`);
         el.className = `event-card event-${event.color || 'blue'}`;
         
         // Calculate Vertical Position
@@ -261,17 +272,18 @@ function renderEvents() {
             el.style.fontSize = '0.6rem';
         }
 
-        // Content
+        const title = document.createElement('span');
+        title.className = 'event-title';
+        title.textContent = currentView === 'day' ? event.title : event.title.split(' ')[0];
+        if (currentView === 'week') {
+            title.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%';
+        }
+        el.appendChild(title);
         if (currentView === 'day') {
-             el.innerHTML = `
-                <span class="event-title">${event.title}</span>
-                <span class="event-time">${event.start} - ${event.end}</span>
-            `;
-        } else {
-            // Week View: Minimal Content
-            // Show only first word if too long (by splitting)
-            const shortTitle = event.title.split(' ')[0];
-             el.innerHTML = `<span class="event-title" style="white-space:nowrap; overflow:hidden; text-overflow: ellipsis; width: 100%;">${shortTitle}</span>`;
+            const time = document.createElement('span');
+            time.className = 'event-time';
+            time.textContent = `${event.start} - ${event.end}`;
+            el.appendChild(time);
         }
 
         el.addEventListener('click', (e) => {
@@ -283,107 +295,167 @@ function renderEvents() {
     });
 }
 
-// --- Data Management (LocalStorage + Firebase) ---
+// --- Data Management ---
+const CACHE_KEY = 'refugio_schedule_cache';
+const colors = ['blue', 'pink', 'green', 'orange', 'purple'];
 
-function loadEvents() {
-    if (db) {
-        // Firebase Mode (Realtime)
-        const q = collection(db, "events");
-        onSnapshot(q, (snapshot) => {
-            events = [];
-            snapshot.forEach((doc) => {
-                events.push({ id: doc.id, ...doc.data() });
-            });
-            renderEvents(); // Re-render when data comes in
-        });
-    } else {
-        // LocalStorage Mode
-        const stored = localStorage.getItem('refugio_schedule');
-        if (stored) {
-            events = JSON.parse(stored);
-        } else {
-            events = [];
-        }
-        renderEvents();
+function validEvent(event) {
+    const time = value => typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+    return event && typeof event.id === 'string' && event.id.length > 0 &&
+        typeof event.title === 'string' && event.title.trim().length > 0 &&
+        (typeof event.day === 'number' || /^[0-6]$/.test(event.day)) &&
+        Number.isInteger(Number(event.day)) && Number(event.day) >= 0 && Number(event.day) <= 6 &&
+        colors.includes(event.color) && time(event.start) && time(event.end) && event.start < event.end;
+}
+
+function setupStatus() {
+    const header = document.querySelector('.schedule-header');
+    status = document.getElementById('schedule-status') || document.createElement('span');
+    status.id = 'schedule-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    if (!status.parentNode) header.appendChild(status);
+    retry = document.getElementById('schedule-retry-btn') || document.createElement('button');
+    retry.id = 'schedule-retry-btn';
+    retry.type = 'button';
+    retry.textContent = 'Reintentar conexión';
+    if (!retry.parentNode) header.appendChild(retry);
+    retry.addEventListener('click', connect);
+    eventError = document.getElementById('event-error') || document.createElement('p');
+    eventError.id = 'event-error';
+    eventError.setAttribute('role', 'alert');
+    if (!eventError.parentNode) eventForm.appendChild(eventError);
+}
+
+function setConnection(online, message, canRetry) {
+    connected = online;
+    status.textContent = message;
+    retry.hidden = !canRetry;
+    retry.disabled = busy;
+    addEventBtn.disabled = !online || busy;
+    saveEventBtn.disabled = !online || busy;
+    deleteEventBtn.disabled = !online || busy;
+}
+
+function readCache() {
+    for (const key of [CACHE_KEY, 'refugio_schedule']) {
+        try {
+            const value = localStorage.getItem(key);
+            if (value === null) continue;
+            const parsed = JSON.parse(value);
+            if (Array.isArray(parsed)) return parsed.filter(validEvent);
+        } catch (_) { /* Storage is optional. */ }
+    }
+    return [];
+}
+
+function cacheSnapshot(snapshot) {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
+        return true;
+    } catch (_) {
+        return false;
     }
 }
 
+function loadEvents() {
+    events = readCache();
+    renderEvents();
+    connect();
+}
+
+async function connect() {
+    const attempt = ++generation;
+    if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+    setConnection(false, 'Conectando. Datos guardados en modo de solo lectura.', false);
+    try {
+        firebase = await import('./firebase-config.js');
+        if (attempt !== generation) return;
+        if (!firebase.db) throw new Error('Database unavailable');
+        const stop = firebase.onSnapshot(firebase.collection(firebase.db, 'events'), { includeMetadataChanges: true }, snapshot => {
+            if (attempt !== generation) return;
+            const incoming = [];
+            snapshot.forEach(item => incoming.push({ ...item.data(), id: item.id }));
+            const confirmed = snapshot.metadata?.fromCache === false && !snapshot.metadata.hasPendingWrites;
+            if (!confirmed) {
+                // An empty SDK cache must not hide our last server-confirmed snapshot.
+                if (incoming.length) events = incoming.filter(validEvent);
+                setConnection(false, 'Datos locales sin confirmar. Modo de solo lectura.', true);
+                renderEvents();
+                return;
+            }
+            events = incoming.filter(validEvent);
+            const cacheOk = cacheSnapshot(incoming);
+            const invalid = events.length !== incoming.length;
+            setConnection(true, `${invalid ? 'Se omitieron actividades inválidas. ' : ''}${cacheOk ? 'Horario actualizado.' : 'Horario actualizado; no se pudo guardar una copia local.'}`, false);
+            renderEvents();
+        }, () => {
+            if (attempt !== generation) return;
+            setConnection(false, 'No se pudo cargar el horario. Datos guardados en modo de solo lectura.', true);
+        });
+        if (attempt === generation) unsubscribe = stop;
+        else if (stop) stop();
+    } catch (_) {
+        if (attempt === generation) setConnection(false, 'No se pudo conectar. Datos guardados en modo de solo lectura.', true);
+    }
+}
+
+function setBusy(value) {
+    busy = value;
+    addEventBtn.disabled = !connected || busy;
+    saveEventBtn.disabled = !connected || busy;
+    deleteEventBtn.disabled = !connected || busy;
+    cancelEventBtn.disabled = busy;
+    retry.disabled = busy;
+    eventForm.setAttribute('aria-busy', String(busy));
+}
+
 async function saveEvent() {
+    if (!connected || busy) return;
     const formData = {
         title: titleInput.value,
-        day: parseInt(dayInput.value),
+        day: Number(dayInput.value),
         start: startInput.value,
         end: endInput.value,
-        color: document.querySelector('input[name="event-color"]:checked').value
+        color: document.querySelector('input[name="event-color"]:checked')?.value
     };
-
-    // Validation
-    if (formData.start >= formData.end) {
-        alert("La hora de fin debe ser después del inicio.");
+    if (!validEvent({ id: idInput.value || 'new', ...formData })) {
+        eventError.textContent = 'Verifica la actividad y sus horarios.';
         return;
     }
-
-    if (db) {
-        // Firebase Mode
-        try {
-            const eventId = idInput.value;
-            if (eventId) {
-                const eventRef = doc(db, "events", eventId);
-                await updateDoc(eventRef, formData);
-            } else {
-                await addDoc(collection(db, "events"), formData);
-            }
-        } catch (e) {
-            console.error("Error al guardar en Firebase:", e);
-            alert("Error al guardar: " + e.message);
-        }
-    } else {
-        // LocalStorage Mode
-        const eventId = idInput.value || Date.now().toString();
-        const newEvent = { id: eventId, ...formData };
-        
-        const index = events.findIndex(e => e.id === eventId);
-        if (index >= 0) {
-            events[index] = newEvent;
-        } else {
-            events.push(newEvent);
-        }
-        localStorage.setItem('refugio_schedule', JSON.stringify(events));
-        
-        // Update View immediately
-        if (currentDay !== formData.day && currentView === 'day') {
-            changeDay(formData.day);
-        } else {
-            renderEvents();
-        }
-    }
-
-    closeModal();
+    eventError.textContent = '';
+    const session = modalSession;
+    setBusy(true);
+    try {
+        if (idInput.value) await firebase.updateDoc(firebase.doc(firebase.db, 'events', idInput.value), formData);
+        else await firebase.addDoc(firebase.collection(firebase.db, 'events'), formData);
+        if (session === modalSession) closeModal();
+    } catch (_) {
+        if (session === modalSession) eventError.textContent = 'Error al guardar. Inténtalo nuevamente.';
+        else status.textContent = 'Error al guardar la actividad anterior. La actividad actual no se modificó.';
+    } finally { setBusy(false); }
 }
 
 async function deleteCurrentEvent() {
     const id = idInput.value;
-    if (!id) return;
-
-    if (confirm('¿Seguro que quieres eliminar esta actividad?')) {
-        if (db) {
-            try {
-                await deleteDoc(doc(db, "events", id));
-            } catch (e) {
-                console.error("Error removing document: ", e);
-            }
-        } else {
-            events = events.filter(e => e.id !== id);
-            localStorage.setItem('refugio_schedule', JSON.stringify(events));
-            renderEvents();
-        }
-        closeModal();
-    }
+    if (!connected || busy || !id || !confirm('¿Seguro que quieres eliminar esta actividad?')) return;
+    eventError.textContent = '';
+    const session = modalSession;
+    setBusy(true);
+    try {
+        await firebase.deleteDoc(firebase.doc(firebase.db, 'events', id));
+        if (session === modalSession) closeModal();
+    } catch (_) {
+        if (session === modalSession) eventError.textContent = 'Error al eliminar. Inténtalo nuevamente.';
+        else status.textContent = 'Error al eliminar la actividad anterior. La actividad actual no se modificó.';
+    } finally { setBusy(false); }
 }
 
 // --- Modal ---
 
 function openModal(event = null) {
+    modalSession++;
+    eventError.textContent = '';
     if (event) {
         idInput.value = event.id;
         titleInput.value = event.title;
@@ -403,9 +475,9 @@ function openModal(event = null) {
         dayInput.value = currentView === 'day' ? currentDay : 0; // Default to Sunday if in week view, or current day
         
         const now = new Date();
-        const nextHour = now.getHours() + 1;
+        const nextHour = Math.min(now.getHours() + 1, 23);
         startInput.value = `${nextHour.toString().padStart(2,'0')}:00`;
-        endInput.value = `${(nextHour + 1).toString().padStart(2,'0')}:00`;
+        endInput.value = nextHour === 23 ? '23:59' : `${(nextHour + 1).toString().padStart(2,'0')}:00`;
         
         deleteEventBtn.classList.add('hidden');
     }

@@ -12,8 +12,8 @@ This web application was born from the desire to accompany a special person in e
 
 -   **Emotional Design:** The interface subtly changes colors and atmosphere based on the selected emotion (Glassmorphism).
 -   **Random Verses:** A curated collection of biblical promises for each situation.
--   **Weekly Schedule:** A synchronized calendar tool (Firebase/Local) to organize shared time.
--   **Responsive:** Works perfectly on mobile phones and computers.
+-   **Weekly Schedule:** Shared weekday/time events synchronized through Firestore, with an explicitly read-only local fallback when the cloud is unavailable.
+-   **Responsive:** Mobile and desktop layouts, with keyboard controls and reduced-motion support.
 -   **Distraction-Free:** A clean, minimalist experience focused on peace.
 
 ## Available Emotions
@@ -41,27 +41,15 @@ This project is a Modern Web App built with current standards:
 The project is deployed and accessible at:
 [https://pinini777.github.io/Bianca-s-Page/](https://pinini777.github.io/Bianca-s-Page/)
 
-## troubleshooting: "Error en la nube" (Cloud Error)
+## Troubleshooting cloud errors safely
 
-If you see an error when saving events, it is likely due to **Firestore Security Rules**.
+Connection, SDK loading, permissions and service availability can all prevent synchronization. The schedule reports its connection state and offers a manual retry. Failed writes keep the form open so the activity can be corrected or retried; they are not reported as saved.
 
-1.  Go to [Firebase Console](https://console.firebase.google.com/).
-2.  Select your project.
-3.  Go to **Build > Firestore Database > Rules**.
-4.  Change the rules to allow read/write access:
-    ```
-    rules_version = '2';
-    service cloud.firestore {
-      match /databases/{database}/documents {
-        match /{document=**} {
-          allow read, write: if true;
-        }
-      }
-    }
-    ```
-5.  Click **Publish**.
+When the cloud is unavailable, the last successful snapshot is available from `refugio_schedule_cache`, or legacy `refugio_schedule` data can be displayed if no cloud cache exists. This fallback is **read-only**, not offline editing or an automatic merge queue. Legacy data is not migrated, overwritten or uploaded. A browser without stored data cannot reconstruct cloud events while disconnected. Browser storage may be cleared or unavailable; it is not a backup service.
 
-This will allow anyone with the link to edit the schedule. Since the link is private between you two, this is usually acceptable.
+**Never fix a permission error by allowing public database reads and writes.** An obscure website link does not authorize or protect database access. The deployed Firestore rules are not verified by this repository, and the client currently has no sign-in flow. Before treating the schedule as private, the owner must configure and test suitable identity-based authorization and schema validation. Do not test production access or deploy rules without the owner's explicit authorization.
+
+Firebase client configuration identifies the project; it is not a substitute for authorization. See [Firebase API key guidance](https://firebase.google.com/docs/projects/api-keys) and [Security Rules basics](https://firebase.google.com/docs/rules/basics). Future private letters and gifts must not be stored in public source files.
 
 ## Local Installation (For Developers)
 
@@ -73,9 +61,25 @@ If you wish to clone this repository to improve it:
     cd Bianca-s-Page
     ```
 2.  **Run:**
-    Simply open the `index.html` file in your favorite web browser (Chrome, Edge, Firefox). No complex server installation is required for basic functionality.
+    Serve the repository over HTTP; native ES modules must not be tested by opening `index.html` with `file://`:
+    ```bash
+    python -m http.server 8080
+    ```
+    Open `http://localhost:8080/`. There is no bundler or application build step.
 3.  **Firebase Setup:**
     To enable synchronization, configure your credentials in `js/firebase-config.js`.
+
+## Isolated regression checks
+
+With Node.js installed, use a temporary Playwright tool without adding application dependencies:
+
+```bash
+npx --yes --package playwright --call "node --test tests/*.test.cjs"
+```
+
+The tests use installed Microsoft Edge on Windows and Playwright Chromium on other platforms. Install the appropriate browser separately if it is missing. The harness serves actual local files in memory, blocks all external requests, and replaces Firebase with deterministic fixtures: it never reads or writes the production database. It checks the devotional flow and schedule regressions, not deployed security rules or full WCAG conformance.
+
+The Advent calendar and visual studies are separate follow-up work; mockup content is not a live calendar or a real gift.
 
 ## Contribution
 
