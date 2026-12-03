@@ -1,22 +1,28 @@
 # Basic improvements and three design studies
 Objective: repair the verified baseline defects, then present three visual mockups without replacing the production design.
-Branch: feat/basic-improvements-design-studies. Delivery: ask-on-risk; local work only. Checks: isolated browser tests using Node's test runner and temporary Playwright with Edge. Forecast: approximately 900 authored lines including regression tests; mockups are a separate local design deliverable.
+Branch: feat/basic-improvements-design-studies. Delivery: basic fixes published with explicit authorization; visual prototypes remain local. Checks: isolated browser tests using Node's test runner and temporary Playwright with Edge. Forecast: approximately 900 authored lines including regression tests; mockups are a separate local design deliverable.
 
 ## Specs
 ### S1 — Basic improvements
 User authorization: "Si, aplica mejoras basicas."
-Scope interpreted from the immediately preceding findings: safe event text rendering; usable keyboard controls and reduced motion; reliable view/theme navigation; no immediately repeated verse; valid late-night time defaults; explicit schedule loading/error and cached read-only fallback; preserve form contents on failed writes; remove unsafe README instructions. Keep the static stack, current visual identity, existing event schema and stored records. No cloud administration, real-data access, migrations, authentication rollout, publishing or application redesign.
+Scope interpreted from the immediately preceding findings: safe event text rendering; usable keyboard controls and reduced motion; reliable view/theme navigation; no immediately repeated verse; valid late-night time defaults; explicit schedule loading/error and cached read-only fallback; preserve form contents on failed writes; remove unsafe README instructions. Keep the static stack, current visual identity, existing event schema and stored records. No cloud administration, real-data access, migrations, authentication rollout or application redesign. Publication of the three verified commits is separately authorized under S3.
 Checks: public browser flows with Firebase replaced by deterministic fixtures; failing examples before each implementation; existing successful cloud CRUD and devotional flows retained. Cache fallback is explicitly read-only: no silent offline writes or invented synchronization.
 
 ### S2 — Three mockups
 User request: "Luego dame 3 maquetas de mejora estetica pártiendo del diseño Base. Piensa fueret"
-Produce three distinct responsive visual compositions that retain the existing couple/bird illustration and personal Spanish interface. They are design studies, not an implemented Advent calendar; clearly identify sample content. Present rendered previews and local HTML files after the basic fixes are verified. No private new photographs or real gift contents.
+Expanded user request: "Quiero que las propuestas se apliquen a toda la pagina. Piensa fuerte y maqueta para ellas tambien". Produce three distinct responsive full-site prototypes, each covering Home, Emotions, Verse, Schedule and Advent, retaining the original couple/bird illustration and personal Spanish interface. Preserve the three existing visual directions, not just recolor one layout. Demonstration events and gifts stay local/in-memory with explicit sample labels; no Firebase access or live Advent implementation. Present navigable HTMLs and all-view previews.
+
+### S3 — Publish the verified basics
+User approval: "si, publica y sube a la pagina" following explicit confirmation of main in Pinini777/Bianca-s-Page using the configured GitHub session. Publish only the three existing verified commits, fast-forward without force, excluding local pending files and mockups. Verify the Pages deployment and actual served bytes.
 
 ## Tasks
 - T1 [S1] delegated: devotional navigation/accessibility fixes with regression tests; status: complete; reason: parallel independent app unit, disjoint from schedule unit; commit: 96af36d. Risk: item 4 (navigation/timer ordering).
 - T2 [S1] delegated: schedule rendering/error/cache/time fixes with regression tests; status: complete; reason: parallel independent schedule unit; commit: 1737a3b. Risk: items 2 and 4 (XSS boundary and async persistence).
 - T3 [S1] inline: shared test harness, README/guide reconciliation, full integration and independent verification; status: complete; commit: 96af36d (harness), 1737a3b (README), closing regression/log commit.
-- T4 [S2] inline: three local design studies and rendered mobile/desktop previews; status: complete; commit: not applicable to external visualization artifacts.
+- T4a [S2] delegated: extend Jardín de cartas to all five views; status: complete; reason: three independent full-prototype units with disjoint folders launched together; commit: local visualization artifact, not published. Risk: none.
+- T4b [S2] delegated: extend Álbum de nosotros to all five views; status: complete; reason: independent full-prototype unit; commit: local visualization artifact, not published. Risk: none.
+- T4c [S2] delegated: extend Noche de diciembre to all five views; status: complete; reason: independent full-prototype unit; commit: local visualization artifact, not published. Risk: none.
+- T5 [S3] inline: fast-forward publication and Pages verification; status: complete, deployed files verified; commit: 75c3f87 and its two preceding work-unit commits.
 
 ## Log
 - L1 User request, verbatim: "Si, aplica mejoras basicas. Luego dame 3 maquetas de mejora estetica pártiendo del diseño Base. Piensa fueret"
@@ -35,3 +41,13 @@ Produce three distinct responsive visual compositions that retain the existing c
 
 
 - L8 Closure: expanded integrated suite21/21 passed, zero skipped; syntax and whitespace checks passed. All four tasks complete. Two additional tests preserve independent probes for empty SDK cache and delayed failed saves. The three local HTML studies and six previews are ready for user selection; no production aesthetic direction or Advent implementation was applied. Baseline/verifier native scratch directories were removed; reported sandbox-only scratch paths were no longer present. Production rules/authentication, full theme contrast, screen-reader audit and Lighthouse remain explicitly outside verified proof.
+
+- L9 User request, verbatim: "Sube las mejoras basicas.
+Quiero que las propuestas se apliquen a toda la pagina. Piensa fuerte y maqueta para ellas tambien". User remote approval, verbatim: "si, publica y sube a la pagina". S2 expanded; only T4 reopened into three independent prototypes; previous fixes/checks remain valid.
+- L10 Fetched origin/main at89e3c05, confirmed exactly the three expected commits and expected file inventory, then fast-forward pushed HEAD75c3f871c140c2e491074d0e938ce59217720dd2 to refs/heads/main using the authorized GitHub session. No uncommitted guides, skills, photographs or mockups were included. Pages verification pending.
+
+- L11 Pages verification: public index.html, js/app.js, js/schedule.js, css/styles.css, css/nav.css and css/schedule.css each returnedHTTP200 and matched the corresponding normalized source at75c3f871c140c2e491074d0e938ce59217720dd2. GitHub public Actions API was rate-limited, so no build-status claim is made; actual live-source verification establishes the update. No Firebase code was executed for this check. Three full-prototype writers launched together with disjoint full-site/garden,full-site/album,full-site/winter artifact folders; shared existing illustration/catalog are read-only.
+
+- L12 All three full-prototype writers returned successful syntax/browser smoke checks at375/1440 with native Edge and blocked external requests. Garden/album observed missing-entry RED before implementation; winter's first RED could not be demonstrated because browser launch failed in sandbox, so no test-first claim is made there. Parent seam rendering passed30theme/view/device checks: home,emotions,verse,schedule,advent for each theme at1440/375.12emotion controls,24calendar cells,21future-disabled, anotherverse, day/week and modal open/cancel/Escape checks passed. No external data requests. Parent generated and visually inspected all three full-site boards and mobile panels. Final prototype style selection remains with the user.
+
+- L13 Closure of expanded scope: parent repeated all three writer smoke commands successfully (garden375/1440,album375/1440,winter375/1440). All T4a/T4b/T4c complete. Local full-site/{garden,album,winter}/index.html prototypes each contain all five screens; full-site/{garden,album,winter}-full-site.png boards show all views plus mobile panels.30full-page screenshots and15mobile-viewport captures were generated. No external data service requests. Shared catalog copies the existing12emotions/verses without changing source content. Visual review confirms coherent rose/sage, keepsake-journal and fir/gold treatments across the full flows. No production design was replaced or live Advent implemented. No new scratch directories reported. Lighthouse, screen-reader/fullcontrast and liveFirebase checks remain outside this prototype verification. Only the already approved three basic-fix commits were pushed; this expanded tracking log stays local.
