@@ -1,0 +1,10 @@
+.photo-deck { display: grid; justify-items: center; gap: .75rem; width: min(100%, 23rem); margin-inline: auto; color: var(--color-text-main, #403632); }
+.memory-card { position: relative; display: grid; gap: .75rem; width: 100%; padding: .8rem .8rem 1rem; border: 1px solid var(--border-soft, #e5d8d2); border-radius: .35rem; background: var(--surface, #fff); color: inherit; font: inherit; cursor: pointer; transform: rotate(-2deg); transform-origin: left center; box-shadow: var(--shadow-paper, 0 8px 24px #46372c1c), 6px 6px 0 -2px #edf0e8, 11px 11px 0 -4px #efdfdf; }
+.memory-card:hover { border-color: var(--garden-sage, #77846d); }
+.memory-card:active { border-color: var(--garden-rose, #a84868); }
+.photo-deck__reset:hover { background: #edf0e8; }
+.memory-card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: #f5f2ed; }
+.memory-card__caption { font-size: .9rem; text-align: center; }
+.photo-deck__status { min-height: 1.4em; margin: .4rem 0 0; font-size: .85rem; }
+.photo-deck__reset { min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--garden-sage, #77846d); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.memory-card:focus-visible, .photo-deck__reset:focus-visible { outline: 3px solid #7a3957; outline-offset: 4px; }

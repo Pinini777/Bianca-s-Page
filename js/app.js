@@ -1,5 +1,6 @@
 import { emotions } from './data.js';
 import { initSchedule, scrollToCurrentTime } from './schedule.js';
+import { initPhotoDeck } from './photo-deck.js';
 
 const sections = {
     welcome: document.getElementById('welcome-section'),
@@ -92,5 +93,6 @@ window.addEventListener('hashchange', () => {
 });
 
 renderEmotions();
+initPhotoDeck();
 initSchedule();
 switchSection(location.hash.slice(1) || 'welcome', 'replace');

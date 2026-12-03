@@ -17,7 +17,7 @@ test('emotion controls support keyboard and announce verses', async () => withPa
 }));
 
 test('reduced motion disables continuous and entrance animation', async () => withPage(async page => {
-    const style = await page.locator('.welcome-image').evaluate(el => ({animation: getComputedStyle(el).animationName, transition: getComputedStyle(el).transitionDuration}));
+    const style = await page.locator('#photo-deck img').evaluate(el => ({animation: getComputedStyle(el).animationName, transition: getComputedStyle(el).transitionDuration}));
     assert.equal(style.animation, 'none');
     assert.equal(style.transition, '0s');
     assert.equal(await page.locator('.text-container').evaluate(el => getComputedStyle(el).opacity), '1');

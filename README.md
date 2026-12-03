@@ -10,7 +10,8 @@ This web application was born from the desire to accompany a special person in e
 
 ## Features
 
--   **Emotional Design:** The interface subtly changes colors and atmosphere based on the selected emotion (Glassmorphism).
+-   **Jardín de cartas:** A paper-and-sage visual identity shared by the welcome, emotions, verse and schedule views.
+-   **Memory Cards:** Tap or use the keyboard to turn from the original illustration through shared photographs and back. Motion follows the device's reduced-motion preference.
 -   **Random Verses:** A curated collection of biblical promises for each situation.
 -   **Weekly Schedule:** Shared weekday/time events synchronized through Firestore, with an explicitly read-only local fallback when the cloud is unavailable.
 -   **Responsive:** Mobile and desktop layouts, with keyboard controls and reduced-motion support.
@@ -31,7 +32,7 @@ The application covers a spectrum of 12 emotional states, including:
 
 This project is a Modern Web App built with current standards:
 -   **HTML5 Semantic**
--   **CSS3** (Variables, Grid, Flexbox, Animations, Glassmorphism)
+-   **CSS3** (Variables, Grid, Flexbox, Animations)
 -   **JavaScript ES6+** (Native Modules)
 -   **Firebase** (Firestore for real-time synchronization)
 -   Hosting on **GitHub Pages**
@@ -50,6 +51,12 @@ When the cloud is unavailable, the last successful snapshot is available from `r
 **Never fix a permission error by allowing public database reads and writes.** An obscure website link does not authorize or protect database access. The deployed Firestore rules are not verified by this repository, and the client currently has no sign-in flow. Before treating the schedule as private, the owner must configure and test suitable identity-based authorization and schema validation. Do not test production access or deploy rules without the owner's explicit authorization.
 
 Firebase client configuration identifies the project; it is not a substitute for authorization. See [Firebase API key guidance](https://firebase.google.com/docs/projects/api-keys) and [Security Rules basics](https://firebase.google.com/docs/rules/basics). Future private letters and gifts must not be stored in public source files.
+
+## Photograph privacy
+
+The memory deck uses local web copies listed in `js/memories.js`; the original photographs remain outside the repository. Copies are resized and re-encoded without EXIF/location metadata. The illustration is always the first card and can be restored explicitly. Only the next photograph is preloaded, rather than downloading the complete album at startup.
+
+**Static assets are not private storage.** If the repository or website is published, anyone with access can download its photographs. Removing metadata does not make visible people or places anonymous. This redesign and its new photographs are local-only until the owner explicitly authorizes publication; existing hosting links do not imply that these changes are live.
 
 ## Local Installation (For Developers)
 

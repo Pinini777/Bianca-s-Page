@@ -62,6 +62,7 @@ async function withPage(run, options = {}) {
             for (const [key, value] of Object.entries(fixture.storage)) localStorage.setItem(key, value);
         }, { mode: options.mode || 'success', events: options.events || [], storage: options.storage || {} });
         const page = await context.newPage();
+        if (options.beforeNavigation) await options.beforeNavigation(page);
         await page.goto('http://bianca.test/', { waitUntil: 'networkidle' });
         await run(page);
     } finally {
