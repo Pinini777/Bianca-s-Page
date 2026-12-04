@@ -17,16 +17,18 @@ for (const width of [320, 768, 1440]) {
             const art = await page.locator('#verse-art').boundingBox();
             const card = await page.locator('.verse-card').boundingBox();
             assert.ok(width > 900 ? art.x + art.width <= card.x + 1 : art.y + art.height <= card.y + 1);
-            const seen = new Set();
+            const assignments = new Map();
             let priorReference = '';
             for (let i = 0; i < 12; i++) {
-                seen.add(await page.locator('#verse-illustration').getAttribute('src'));
+                const src = await page.locator('#verse-illustration').getAttribute('src');
                 const reference = await page.locator('#verse-reference').textContent();
                 if (priorReference) assert.notEqual(reference, priorReference);
+                if (assignments.has(reference)) assert.equal(src, assignments.get(reference));
+                assignments.set(reference, src);
                 priorReference = reference;
                 await page.locator('#new-verse-btn').click();
             }
-            assert.equal(seen.size, 11);
+            assert.ok(assignments.size > 1);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         }, { beforeNavigation: async page => {
             await page.setViewportSize({ width, height: 900 });

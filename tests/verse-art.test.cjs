@@ -17,36 +17,28 @@ async function openVerse(page) {
     await page.locator('.emotion-card').first().click();
 }
 
-test('art is requested only after selecting a verse and cycles with unchanged verses', async () => {
+test('each verse keeps one consistent image and all twenty-one illustrations are used', async () => {
     const requests = [];
     await withPage(async page => {
-        assert.equal(await page.locator('#verse-art').isVisible(), false);
         assert.equal(await page.locator('#verse-illustration').getAttribute('src'), null);
         assert.equal(requests.length, 0);
-        await page.evaluate(() => { Math.random = () => 0; });
         await openVerse(page);
-        const original = await page.evaluate(async () => (await import('/js/data.js')).emotions[0].verses);
-        const images = [];
-        let previousReference;
-        for (let i = 0; i < 12; i++) {
-            await page.waitForFunction(n => document.querySelector('#verse-illustration').getAttribute('src')?.endsWith(`${String(n).padStart(2, "0")}.png`), (i % 11) + 1);
-            if (i === 0) assert.equal(requests.length, 1);
-            images.push(await page.locator('#verse-illustration').getAttribute('src'));
-            const alt = await page.locator('#verse-illustration').getAttribute('alt');
-            if (i === 4 || i === 5) assert.doesNotMatch(alt, /catita|labrador/i);
-            if (i === 6 || i === 7) assert.match(alt, /labrador/i);
-            if (i === 8 || i === 9) assert.match(alt, /catita/i);
-            const text = await page.locator('#verse-text').textContent();
-            const ref = await page.locator('#verse-reference').textContent();
-            if (previousReference) assert.notEqual(ref, previousReference);
-            previousReference = ref;
-            assert.ok(original.some(v => `"${v.text}"` === text && v.reference === ref));
-            if (i < 11) await page.locator('#new-verse-btn').click();
-        }
-        assert.equal(new Set(images.slice(0, 11)).size, 11);
-        assert.equal(images[0], images[11]);
-        assert.equal(new Set(requests).size, 11);
-        assert.match(await page.locator('#verse-illustration').getAttribute('alt'), /Jesús.*labrador.*catita/i);
+        const result = await page.evaluate(async () => {
+            const { emotions } = await import('/js/data.js');
+            const { updateVerseArt } = await import('/js/verse-art.js');
+            const refs = [...new Set(emotions.flatMap(e => e.verses.map(v => v.reference)))];
+            const image = document.querySelector('#verse-illustration');
+            const assignments = refs.map(ref => { updateVerseArt(ref); return [ref, image.getAttribute('src'), image.alt]; });
+            const again = refs.map(ref => { updateVerseArt(ref); return image.getAttribute('src'); });
+            return { assignments, again };
+        });
+        assert.deepEqual(result.assignments.map(a => a[1]), result.again);
+        assert.equal(new Set(result.assignments.map(a => a[1])).size, 21);
+        assert.ok(result.assignments.every(a => a[2].includes('Jesús')));
+        const fs = require('node:fs');
+        const path = require('node:path');
+        for (const [, src] of result.assignments) assert.ok(fs.existsSync(path.join(__dirname, '..', src)), src);
+        assert.equal(await page.locator('#verse-art-prev, #verse-art-next').count(), 0);
     }, { beforeNavigation: setup(requests) });
 });
 

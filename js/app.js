@@ -15,6 +15,28 @@ const verseReference = document.getElementById('verse-reference');
 const lastVerse = new Map();
 let currentEmotion = null;
 let currentView = 'welcome';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let verseAnimations = [];
+
+function cancelVerseAnimations() {
+    verseAnimations.forEach(animation => animation.cancel());
+    verseAnimations = [];
+}
+
+reducedMotion.addEventListener('change', event => {
+    if (event.matches) cancelVerseAnimations();
+});
+
+function animateVerseChange() {
+    cancelVerseAnimations();
+    if (reducedMotion.matches || currentView !== 'verse') return;
+    for (const element of document.querySelectorAll('.verse-content, .verse-art img')) {
+        verseAnimations.push(element.animate(
+            [{ opacity: 0.65, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 300, easing: 'ease-out' }
+        ));
+    }
+}
 
 function switchSection(view, historyMode = 'push') {
     if (!sections[view]) view = 'welcome';
@@ -70,7 +92,8 @@ function showRandomVerse(emotion) {
     lastVerse.set(id, index);
     verseText.textContent = `"${verses[index].text}"`;
     verseReference.textContent = verses[index].reference;
-    updateVerseArt();
+    updateVerseArt(verses[index].reference);
+    animateVerseChange();
     verseText.style.opacity = '1';
     verseReference.style.opacity = '1';
 }

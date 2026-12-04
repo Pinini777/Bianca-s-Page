@@ -14,3 +14,16 @@
     .verse-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .verse-art { width: min(70vw, 260px); justify-self: center; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    #verse-section.active .verse-card { animation: verse-paper-arrive 360ms ease-out both; }
+    #verse-section.active .verse-art { animation: verse-art-arrive 420ms ease-out both; }
+    @keyframes verse-paper-arrive {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes verse-art-arrive {
+        from { opacity: 0; transform: translateY(9px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+}
