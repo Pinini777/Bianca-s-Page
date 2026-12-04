@@ -14,7 +14,7 @@ This web application was born from the desire to accompany a special person in e
 -   **Memory Cards:** Tap or use the keyboard to turn from the selected illustration through shared photographs and back. Motion follows the device's reduced-motion preference.
 -   **Random Verses:** A curated collection of biblical promises for each situation.
 -   **Weekly Schedule:** A locally packaged FullCalendar Standard 7.1.5 agenda with day, week and list views, overlapping activities, keyboard/touch controls and Firestore synchronization. The cloud fallback remains explicitly read-only.
--   **Illustrated Verses:** Four matching transparent PNGs of Jesus, an Argentine quaker parrot and a winged Labrador accompany the reading sheet and change with the verse. Only the current illustration loads.
+-   **Illustrated Verses:** Eleven matching transparent PNGs featuring Jesus alone or with an Argentine quaker parrot and a winged Labrador accompany the reading sheet and change with the verse. Only the current illustration loads.
 -   **Responsive:** Mobile and desktop layouts, with keyboard controls and reduced-motion support.
 -   **Distraction-Free:** A clean, minimalist experience focused on peace.
 
@@ -70,7 +70,7 @@ The local vendor [provenance and checksum manifest](vendor/fullcalendar-7.1.5/RE
 
 ## Verse illustrations
 
-The four PNGs live in `assets/illustrations/devotional/`; their [exact prompts and provenance](assets/illustrations/devotional/README.md) are retained. They use real transparent alpha and the existing warm cartoon style. Artwork is beside the verse on a wide screen and stacked on mobile/tablet, without changing biblical text or adding autoplay. If an image fails, the reading and navigation remain available. The earlier original, beard and picnic illustrations remain preserved.
+The eleven PNGs live in `assets/illustrations/devotional/`; their [exact prompts and provenance](assets/illustrations/devotional/README.md) are retained. They use real transparent alpha and the existing warm cartoon style. Artwork is beside the verse on a wide screen and stacked on mobile/tablet, without changing biblical text or adding autoplay. If an image fails, the reading and navigation remain available. The earlier original, beard and picnic illustrations remain preserved.
 
 ## Local Installation (For Developers)
 

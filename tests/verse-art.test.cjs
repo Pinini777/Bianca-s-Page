@@ -28,21 +28,25 @@ test('art is requested only after selecting a verse and cycles with unchanged ve
         const original = await page.evaluate(async () => (await import('/js/data.js')).emotions[0].verses);
         const images = [];
         let previousReference;
-        for (let i = 0; i < 5; i++) {
-            await page.waitForFunction(n => document.querySelector('#verse-illustration').getAttribute('src')?.endsWith(`0${n}.png`), (i % 4) + 1);
+        for (let i = 0; i < 12; i++) {
+            await page.waitForFunction(n => document.querySelector('#verse-illustration').getAttribute('src')?.endsWith(`${String(n).padStart(2, "0")}.png`), (i % 11) + 1);
             if (i === 0) assert.equal(requests.length, 1);
             images.push(await page.locator('#verse-illustration').getAttribute('src'));
+            const alt = await page.locator('#verse-illustration').getAttribute('alt');
+            if (i === 4 || i === 5) assert.doesNotMatch(alt, /catita|labrador/i);
+            if (i === 6 || i === 7) assert.match(alt, /labrador/i);
+            if (i === 8 || i === 9) assert.match(alt, /catita/i);
             const text = await page.locator('#verse-text').textContent();
             const ref = await page.locator('#verse-reference').textContent();
             if (previousReference) assert.notEqual(ref, previousReference);
             previousReference = ref;
             assert.ok(original.some(v => `"${v.text}"` === text && v.reference === ref));
-            if (i < 4) await page.locator('#new-verse-btn').click();
+            if (i < 11) await page.locator('#new-verse-btn').click();
         }
-        assert.equal(new Set(images.slice(0, 4)).size, 4);
-        assert.equal(images[0], images[4]);
-        assert.equal(new Set(requests).size, 4);
-        assert.match(await page.locator('#verse-illustration').getAttribute('alt'), /Jesús.*catita.*labrador/i);
+        assert.equal(new Set(images.slice(0, 11)).size, 11);
+        assert.equal(images[0], images[11]);
+        assert.equal(new Set(requests).size, 11);
+        assert.match(await page.locator('#verse-illustration').getAttribute('alt'), /Jesús.*labrador.*catita/i);
     }, { beforeNavigation: setup(requests) });
 });
 

@@ -19,14 +19,14 @@ for (const width of [320, 768, 1440]) {
             assert.ok(width > 900 ? art.x + art.width <= card.x + 1 : art.y + art.height <= card.y + 1);
             const seen = new Set();
             let priorReference = '';
-            for (let i = 0; i < 5; i++) {
+            for (let i = 0; i < 12; i++) {
                 seen.add(await page.locator('#verse-illustration').getAttribute('src'));
                 const reference = await page.locator('#verse-reference').textContent();
                 if (priorReference) assert.notEqual(reference, priorReference);
                 priorReference = reference;
                 await page.locator('#new-verse-btn').click();
             }
-            assert.equal(seen.size, 4);
+            assert.equal(seen.size, 11);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         }, { beforeNavigation: async page => {
             await page.setViewportSize({ width, height: 900 });
