@@ -11,30 +11,13 @@ let modalSession = 0;
 
 // State
 let currentDay = new Date().getDay(); // 0 = Sun
-let currentView = 'day'; // 'day' or 'week'
+let currentView = 'day';
+let calendar;
 let events = [];
 
-const HOURS_IN_DAY = 24;
-const PIXELS_PER_HOUR = 60; // Matches CSS
-
-// DOM Elements
-const scheduleSection = document.getElementById('schedule-section');
-const eventsContainer = document.getElementById('events-container');
-const timeColumn = document.querySelector('.time-column');
-
-const dailyNav = document.getElementById('daily-nav');
-const daysRow = document.getElementById('days-row');
-const weeklyHeader = document.getElementById('weekly-header');
-
-const viewDayBtn = document.getElementById('view-day-btn');
-const viewWeekBtn = document.getElementById('view-week-btn');
-
+const calendarElement = document.getElementById('agenda-calendar');
 const currentTimeDisplay = document.getElementById('current-time');
 const currentDayName = document.getElementById('current-day-name');
-
-const prevDayBtn = document.getElementById('prev-day');
-const nextDayBtn = document.getElementById('next-day');
-const currentTimeLine = document.getElementById('current-time-line');
 
 // Modal Elements
 const modal = document.getElementById('event-modal');
@@ -55,244 +38,124 @@ const idInput = document.getElementById('event-id');
 
 export function initSchedule() {
     setupStatus();
-    renderTimeColumn();
-    renderDayNavigation();
-    loadEvents(); 
-    startClock();
     setupEventListeners();
-    updateView(); // Initial Render
+    setupCalendar();
+    loadEvents();
+    startClock();
+}
+
+function setupCalendar() {
+    if (!window.FullCalendar?.Calendar || document.getElementById('calendar-theme-script')?.dataset.failed === 'true') {
+        const message = document.createElement('p');
+        message.textContent = 'No se pudo cargar la agenda. Recargá la página para intentarlo de nuevo.';
+        const reload = document.createElement('button');
+        reload.type = 'button';
+        reload.textContent = 'Recargar página';
+        reload.addEventListener('click', () => location.reload());
+        calendarElement.replaceChildren(message, reload);
+        document.querySelectorAll('.agenda-toolbar button').forEach(button => { button.disabled = true; });
+        return;
+    }
+    const initialView = matchMedia('(max-width: 700px)').matches ? 'timeGridDay' : 'timeGridWeek';
+    calendarElement.dataset.view = initialView;
+    calendar = new window.FullCalendar.Calendar(calendarElement, {
+        themeSystem: 'monarch',
+        initialView,
+        headerToolbar: false,
+        titleFormat: { year: 'numeric', month: 'short', day: 'numeric' },
+        locale: 'es',
+        firstDay: 0,
+        allDaySlot: false,
+        nowIndicator: true,
+        nowIndicatorLineClass: 'agenda-now-line',
+        height: 680,
+        slotDuration: '00:30:00',
+        slotMinHeight: 44,
+        slotEventOverlap: false,
+        slotHeaderInterval: '01:00',
+        slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+        eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+        eventMinHeight: 44,
+        eventInteractive: false,
+        noEventsText: 'No hay actividades para esta semana.',
+        eventContent(info) {
+            const record = info.event.extendedProps.record;
+            const content = document.createElement('button');
+            content.type = 'button';
+            content.className = `agenda-event agenda-event-${record.color}`;
+            content.setAttribute('aria-label', `${record.title}, ${record.start} - ${record.end}`);
+            content.textContent = `${record.start}–${record.end} ${record.title}`;
+            content.addEventListener('click', event => { event.stopPropagation(); openModal(record); });
+            content.addEventListener('keydown', event => event.stopPropagation());
+            return { domNodes: [content] };
+        },
+        eventDidMount(info) {
+            info.el.classList.add('agenda-event-shell');
+            info.el.style.setProperty('--fc-event-color', 'transparent');
+            info.el.removeAttribute('tabindex');
+            info.el.removeAttribute('role');
+        },
+        datesSet(info) {
+            calendarElement.dataset.view = info.view.type;
+            document.getElementById('agenda-range-title').textContent = info.view.title;
+            document.querySelector('.agenda-calendar-viewport').tabIndex = info.view.type === 'timeGridWeek' ? 0 : -1;
+            document.querySelectorAll('[data-agenda-view]').forEach(button => {
+                const selected = button.dataset.agendaView === info.view.type;
+                button.setAttribute('aria-selected', String(selected));
+                button.tabIndex = selected ? 0 : -1;
+            });
+            currentView = info.view.type === 'timeGridDay' ? 'day' : 'week';
+            // A local date string avoids converting a weekday through UTC.
+            const date = new Date(info.startStr.slice(0, 10) + 'T12:00:00');
+            if (currentView === 'day' && !Number.isNaN(date.getTime())) currentDay = date.getDay();
+        }
+    });
 }
 
 export function scrollToCurrentTime() {
+    if (!calendar) return;
+    calendar.render();
     const now = new Date();
-    const hours = now.getHours();
-    // Use the time-slot element which is more reliable than calculating pixels manually
-    // Find the slot for current hour
-    const hourSlot = document.querySelector(`.time-slot[data-hour="${hours}"]`);
-    
-    if (hourSlot) {
-        hourSlot.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else {
-        // Fallback
-        const scrollContainer = document.querySelector('.schedule-grid-wrapper');
-        if (scrollContainer) {
-            scrollContainer.scrollTop = hours * PIXELS_PER_HOUR - 100;
-        }
-    }
-}
-
-function renderTimeColumn() {
-    timeColumn.innerHTML = '';
-    // Clear grid lines from events container to avoid duplicates if re-rendered
-    const oldLines = eventsContainer.querySelectorAll('.grid-line');
-    oldLines.forEach(l => l.remove());
-
-    for (let i = 0; i < HOURS_IN_DAY; i++) {
-        const timeSlot = document.createElement('div');
-        timeSlot.className = 'time-slot';
-        timeSlot.setAttribute('data-hour', i); // For scrolling
-        timeSlot.textContent = `${i.toString().padStart(2, '0')}:00`;
-        timeSlot.style.top = `${i * PIXELS_PER_HOUR}px`;
-        timeSlot.style.height = `${PIXELS_PER_HOUR}px`;
-        // timeSlot.style.position = 'absolute'; // Now handled by CSS partly, but top needs JS
-        timeColumn.appendChild(timeSlot);
-
-        // Add grid line to events column
-        const line = document.createElement('div');
-        line.className = 'grid-line';
-        line.style.top = `${i * PIXELS_PER_HOUR}px`;
-        eventsContainer.appendChild(line);
-    }
-}
-
-function renderDayNavigation() {
-    daysRow.innerHTML = '';
-    const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-    
-    days.forEach((day, index) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `day-tab ${index === currentDay ? 'active' : ''}`;
-        btn.textContent = day;
-        btn.setAttribute('aria-label', `Ver ${day}`);
-        btn.setAttribute('aria-pressed', index === currentDay ? 'true' : 'false');
-        btn.addEventListener('click', () => changeDay(index));
-        daysRow.appendChild(btn);
-    });
+    calendar.scrollToTime(`${String(now.getHours()).padStart(2, '0')}:00:00`);
 }
 
 function setupEventListeners() {
-    // Navigation
-    prevDayBtn.addEventListener('click', () => {
-        let newDay = currentDay - 1;
-        if (newDay < 0) newDay = 6;
-        changeDay(newDay);
+    for (const [id, method] of [['agenda-prev-btn', 'prev'], ['agenda-next-btn', 'next'], ['agenda-today-btn', 'today']]) {
+        document.getElementById(id).addEventListener('click', () => calendar?.[method]());
+    }
+    const views = [...document.querySelectorAll('[data-agenda-view]')];
+    views.forEach((button, index) => {
+        button.addEventListener('click', () => {
+            if (!calendar) return;
+            calendarElement.dataset.view = button.dataset.agendaView;
+            calendar.changeView(button.dataset.agendaView);
+        });
+        button.addEventListener('keydown', event => {
+            const key = event.key;
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+            event.preventDefault();
+            const next = key === 'Home' ? 0 : key === 'End' ? views.length - 1 : (index + (key === 'ArrowRight' ? 1 : -1) + views.length) % views.length;
+            views[next].focus();
+            views[next].click();
+        });
     });
-
-    nextDayBtn.addEventListener('click', () => {
-        let newDay = currentDay + 1;
-        if (newDay > 6) newDay = 0;
-        changeDay(newDay);
-    });
-
-    // View Toggles
-    viewDayBtn.addEventListener('click', () => switchView('day'));
-    viewWeekBtn.addEventListener('click', () => switchView('week'));
-
-    // Modal
     addEventBtn.addEventListener('click', () => openModal());
-    cancelEventBtn.addEventListener('click', () => closeModal());
+    cancelEventBtn.addEventListener('click', closeModal);
     deleteEventBtn.addEventListener('click', deleteCurrentEvent);
-    
-    eventForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        saveEvent();
-    });
-}
-
-// --- Logic ---
-
-function changeDay(index) {
-    currentDay = index;
-    // If we are in week view, changing day might just highlight column? 
-    // For simplicity, stay in current view but update state.
-    if (currentView === 'day') {
-        updateView();
-    }
-    updateClock();
-}
-
-function switchView(view) {
-    currentView = view;
-    
-    if (view === 'day') {
-        viewDayBtn.classList.add('active');
-        viewWeekBtn.classList.remove('active');
-        dailyNav.classList.remove('hidden');
-        weeklyHeader.classList.add('hidden');
-        eventsContainer.classList.remove('week-view');
-    } else {
-        viewWeekBtn.classList.add('active');
-        viewDayBtn.classList.remove('active');
-        dailyNav.classList.add('hidden');
-        weeklyHeader.classList.remove('hidden');
-        eventsContainer.classList.add('week-view');
-    }
-
-    renderEvents();
-    updateClock();
-}
-
-function updateView() {
-    // Update Header Text (Day View Only)
-    const daysFull = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    if (currentDayName) currentDayName.textContent = daysFull[currentDay];
-
-    // Update Tabs
-    const tabs = document.querySelectorAll('.day-tab');
-    
-    tabs.forEach((tab, idx) => {
-        if (idx === currentDay) {
-            tab.classList.add('active');
-            tab.setAttribute('aria-pressed', 'true');
-            
-            // Auto-scroll logic: Center the active tab
-            const scrollLeft = tab.offsetLeft - (daysRow.offsetWidth / 2) + (tab.offsetWidth / 2);
-            daysRow.scrollTo({ left: scrollLeft, behavior: 'smooth' });
-            
-        } else {
-            tab.classList.remove('active');
-            tab.setAttribute('aria-pressed', 'false');
-        }
-    });
-
-    // Weekend Styling (Day View Only)
-    if (currentView === 'day') {
-        if (currentDay === 0 || currentDay === 6) {
-            eventsContainer.classList.add('is-weekend');
-        } else {
-            eventsContainer.classList.remove('is-weekend');
-        }
-    } else {
-        eventsContainer.classList.remove('is-weekend'); // Week view has mixed days
-    }
-
-    renderEvents();
+    eventForm.addEventListener('submit', e => { e.preventDefault(); saveEvent(); });
 }
 
 function renderEvents() {
-    // Clear existing events (keep grid lines)
-    const existingEvents = document.querySelectorAll('.event-card');
-    existingEvents.forEach(el => el.remove());
-
-    let eventsToRender = [];
-
-    if (currentView === 'day') {
-        // Filter for current day
-        eventsToRender = events.filter(e => parseInt(e.day) === currentDay);
-    } else {
-        // Show all events
-        eventsToRender = events;
-    }
-
-    eventsToRender.forEach(event => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.setAttribute('aria-label', `${event.title}, ${event.start} - ${event.end}`);
-        el.className = `event-card event-${event.color || 'blue'}`;
-        
-        // Calculate Vertical Position
-        const [startH, startM] = event.start.split(':').map(Number);
-        const [endH, endM] = event.end.split(':').map(Number);
-        const startMinutes = startH * 60 + startM;
-        const duration = (endH * 60 + endM) - startMinutes;
-
-        const top = (startMinutes / 60) * PIXELS_PER_HOUR;
-        const height = (duration / 60) * PIXELS_PER_HOUR;
-
-        el.style.top = `${top}px`;
-        el.style.height = `${height}px`;
-
-        // Calculate Horizontal Position
-        if (currentView === 'day') {
-            el.style.left = '5px';
-            el.style.right = '5px';
-            el.style.width = 'auto';
-        } else {
-            // Week View: Calculate width based on 7 columns
-            const dayIndex = parseInt(event.day);
-            const colWidth = 100 / 7;
-            el.style.left = `${dayIndex * colWidth}%`;
-            el.style.width = `${colWidth}%`;
-            el.style.right = 'auto'; // Reset right property from CSS
-            // Add margin inside the column
-            el.style.borderLeft = '2px solid rgba(0,0,0,0.1)'; 
-            // In week view, reduce padding/text size
-            el.style.padding = '2px';
-            el.style.fontSize = '0.6rem';
-        }
-
-        const title = document.createElement('span');
-        title.className = 'event-title';
-        title.textContent = currentView === 'day' ? event.title : event.title.split(' ')[0];
-        if (currentView === 'week') {
-            title.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%';
-        }
-        el.appendChild(title);
-        if (currentView === 'day') {
-            const time = document.createElement('span');
-            time.className = 'event-time';
-            time.textContent = `${event.start} - ${event.end}`;
-            el.appendChild(time);
-        }
-
-        el.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openModal(event);
-        });
-
-        eventsContainer.appendChild(el);
-    });
+    if (!calendar) return;
+    calendar.removeAllEvents();
+    events.forEach(record => calendar.addEvent({
+        id: record.id,
+        title: record.title,
+        daysOfWeek: [Number(record.day)],
+        startTime: record.start,
+        endTime: record.end,
+        extendedProps: { record }
+    }));
 }
 
 // --- Data Management ---
@@ -472,7 +335,7 @@ function openModal(event = null) {
     } else {
         eventForm.reset();
         idInput.value = '';
-        dayInput.value = currentView === 'day' ? currentDay : 0; // Default to Sunday if in week view, or current day
+        dayInput.value = currentDay;
         
         const now = new Date();
         const nextHour = Math.min(now.getHours() + 1, 23);
@@ -503,21 +366,5 @@ function updateClock() {
     
     if(currentTimeDisplay) currentTimeDisplay.textContent = `${hours.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}`;
 
-    // Update Line Position
-    const totalMinutes = hours * 60 + mins;
-    const top = (totalMinutes / 60) * PIXELS_PER_HOUR;
-    currentTimeLine.style.top = `${top}px`;
-
-    // Show line logic
-    const todayIndex = new Date().getDay();
-    if (currentView === 'week') {
-         currentTimeLine.style.display = 'block';
-         // In week view, line should span full width? Yes, simple implementation
-    } else {
-        if (todayIndex === currentDay) {
-            currentTimeLine.style.display = 'block';
-        } else {
-            currentTimeLine.style.display = 'none';
-        }
-    }
+    if (currentDayName) currentDayName.textContent = now.toLocaleDateString('es-AR', { weekday: 'long' });
 }

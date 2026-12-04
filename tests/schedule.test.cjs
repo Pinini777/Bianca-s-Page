@@ -6,8 +6,8 @@ async function schedule(page) { page.setDefaultTimeout(5000); await page.locator
 
 test('cached SDK snapshots stay read only until server metadata confirms them', async () => withPage(async page => {
     await schedule(page);
-    await page.locator('.day-tab').nth(1).click();
-    assert.equal(await page.locator('.event-card').count(), 1);
+    await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    assert.equal(await page.locator('.agenda-event').count(), 1);
     assert.equal(await page.locator('#add-event-btn').isDisabled(), true);
     assert.match(await page.locator('#schedule-status').textContent(), /solo lectura/i);
     assert.equal(await page.evaluate(() => localStorage.getItem('refugio_schedule_cache')), null);
@@ -19,14 +19,14 @@ test('cached SDK snapshots stay read only until server metadata confirms them', 
 
 test('an older pending save never closes a newer event draft', async () => withPage(async page => {
     await schedule(page);
-    await page.locator('.day-tab').nth(1).click();
-    await page.locator('.event-card').first().click();
+    await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    await page.locator('.agenda-event').first().click();
     await page.evaluate(() => { window.__fixture.delayWrite = true; });
     await page.locator('#event-title').fill('Saved first');
     await page.locator('#save-event-btn').click();
     await page.waitForFunction(() => typeof window.__fixture.releaseWrite === 'function');
     await page.keyboard.press('Escape');
-    await page.locator('.event-card').nth(1).click();
+    await page.locator('.agenda-event').nth(1).click();
     await page.locator('#event-title').fill('Unsaved second');
     await page.evaluate(() => window.__fixture.releaseWrite());
     await page.waitForFunction(() => !document.querySelector('#save-event-btn').disabled);
@@ -38,22 +38,22 @@ test('an older pending save never closes a newer event draft', async () => withP
 
 test('an empty SDK cache preserves the last server-confirmed custom cache', async () => withPage(async page => {
     await schedule(page);
-    await page.locator('.day-tab').nth(1).click();
-    assert.equal(await page.locator('.event-card').count(), 1);
+    await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    assert.equal(await page.locator('.agenda-event').count(), 1);
     assert.equal(await page.locator('#add-event-btn').isDisabled(), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('refugio_schedule_cache')), JSON.stringify([event]));
 }, { mode: 'cache', storage: { refugio_schedule_cache: JSON.stringify([event]) } }));
 
 test('a delayed failed save leaves a newer draft and its errors untouched', async () => withPage(async page => {
     await schedule(page);
-    await page.locator('.day-tab').nth(1).click();
-    await page.locator('.event-card').first().click();
+    await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    await page.locator('.agenda-event').first().click();
     await page.evaluate(() => { window.__fixture.delayWrite = true; });
     await page.locator('#event-title').fill('Failed first');
     await page.locator('#save-event-btn').click();
     await page.waitForFunction(() => typeof window.__fixture.releaseWrite === 'function');
     await page.keyboard.press('Escape');
-    await page.locator('.event-card').nth(1).click();
+    await page.locator('.agenda-event').nth(1).click();
     await page.locator('#event-title').fill('Unsaved second');
     await page.evaluate(() => window.__fixture.releaseWrite());
     await page.waitForFunction(() => !document.querySelector('#save-event-btn').disabled);
@@ -66,8 +66,8 @@ test('a delayed failed save leaves a newer draft and its errors untouched', asyn
 
 test('mobile edit dialog can be cancelled by touch after keyboard activation', async () => withPage(async page => {
     await schedule(page);
-    await page.locator('.day-tab').nth(1).click();
-    await page.locator('.event-card').focus();
+    await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    await page.locator('.agenda-event').focus();
     await page.keyboard.press('Enter');
     await page.locator('#cancel-event-btn').click({ timeout: 2000 });
     assert.equal(await page.locator('#event-modal').evaluate(el => el.open), false);
@@ -75,21 +75,21 @@ test('mobile edit dialog can be cancelled by touch after keyboard activation', a
 }, { events: [event] }));
 
 test('event text is inert and cards are keyboard accessible in both views', async () => withPage(async page => {
-    await schedule(page); await page.locator('.day-tab').nth(1).click();
-    const card = page.locator('.event-card');
+    await schedule(page); await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    const card = page.locator('.agenda-event');
     assert.equal(await card.locator('img').count(), 0);
     assert.match(await card.textContent(), /<img/);
     assert.equal(await card.evaluate(el => el.tagName), 'BUTTON');
     await card.focus(); await page.keyboard.press('Enter');
     assert.equal(await page.locator('#event-modal').evaluate(el => el.open), true);
-    await page.keyboard.press('Escape'); await page.locator('#view-week-btn').click();
+    await page.keyboard.press('Escape'); await page.getByRole('tab', { name: 'Vista semanal' }).click();
     assert.equal(await card.locator('img').count(), 0);
     assert.match(await card.getAttribute('aria-label'), /09:00.*10:00/);
 }, { events: [event] }));
 
 test('read failure keeps legacy cache visible and read only', async () => withPage(async page => {
-    await schedule(page); await page.locator('.day-tab').nth(1).click();
-    assert.equal(await page.locator('.event-card').count(), 1);
+    await schedule(page); await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    assert.equal(await page.locator('.agenda-event').count(), 1);
     assert.match(await page.locator('#schedule-status').textContent(), /solo lectura/i);
     assert.equal(await page.locator('#add-event-btn').isDisabled(), true);
     assert.equal(await page.evaluate(() => localStorage.getItem('refugio_schedule')), JSON.stringify([event]));
@@ -103,7 +103,7 @@ test('import failure and corrupt storage do not prevent navigation', async () =>
 }, { mode: 'import-error', storage: { refugio_schedule_cache: '{' } }));
 
 test('failed updates and deletes keep the form and data', async () => withPage(async page => {
-    await schedule(page); await page.locator('.day-tab').nth(1).click(); await page.locator('.event-card').click();
+    await schedule(page); await page.getByRole('tab', { name: 'Vista semanal' }).click(); await page.locator('.agenda-event').click();
     await page.locator('#event-title').fill('Changed'); await page.locator('#save-event-btn').click();
     assert.equal(await page.locator('#event-modal').evaluate(el => el.open), true);
     assert.equal(await page.locator('#event-title').inputValue(), 'Changed');
@@ -134,8 +134,8 @@ test('retry recovers after read failure without merging legacy records', async (
 }, { mode: 'read-error', storage: { refugio_schedule: JSON.stringify([event]) } }));
 
 test('malformed records are skipped and reported', async () => withPage(async page => {
-    await schedule(page); await page.locator('#view-week-btn').click();
-    assert.equal(await page.locator('.event-card').count(), 1);
+    await schedule(page); await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    assert.equal(await page.locator('.agenda-event').count(), 1);
     assert.match(await page.locator('#schedule-status').textContent(), /inválidas/);
 }, { events: [event, { ...event, id: 'bad', start: '99:00' }] }));
 
@@ -157,20 +157,21 @@ test('failed create retains inputs', async () => withPage(async page => {
 }, { mode: 'write-error' }));
 
 test('successful update and delete still work', async () => withPage(async page => {
-    await schedule(page); await page.locator('.day-tab').nth(1).click(); await page.locator('.event-card').click();
+    await schedule(page); await page.getByRole('tab', { name: 'Vista semanal' }).click(); await page.locator('.agenda-event').click();
     await page.locator('#event-title').fill('Actualizada'); await page.locator('#save-event-btn').click();
     assert.equal(await page.evaluate(() => window.__fixture.events[0].title), 'Actualizada');
-    await page.locator('.event-card').click();
+    await page.locator('.agenda-event').click();
     page.once('dialog', dialog => dialog.accept()); await page.locator('#delete-event-btn').click();
     assert.equal(await page.evaluate(() => window.__fixture.events.length), 0);
     assert.equal(await page.locator('#event-modal').evaluate(el => el.open), false);
 }, { events: [event] }));
 
-test('current-time line refreshes when changing days and views', async () => withPage(async page => {
+test('current time indicator follows the visible day and week', async () => withPage(async page => {
     await schedule(page);
-    const today = await page.evaluate(() => new Date().getDay());
-    await page.locator('.day-tab').nth((today + 1) % 7).click();
-    assert.equal(await page.locator('#current-time-line').evaluate(el => getComputedStyle(el).display), 'none');
-    await page.locator('#view-week-btn').click();
-    assert.notEqual(await page.locator('#current-time-line').evaluate(el => getComputedStyle(el).display), 'none');
+    assert.ok(await page.locator('#current-time').textContent());
+    assert.equal(await page.locator('.agenda-now-line').count(), 1);
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    assert.equal(await page.locator('.agenda-now-line').count(), 0);
+    await page.getByRole('tab', { name: 'Vista semanal' }).click();
+    assert.equal(await page.locator('.agenda-now-line').count(), 1);
 }));

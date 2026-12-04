@@ -1,0 +1,44 @@
+{
+  "package": "fullcalendar",
+  "version": "7.1.5",
+  "edition": "Standard",
+  "license": "MIT",
+  "files": [
+    {
+      "file": "fullcalendar.global.min.js",
+      "source": "https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/all/global.min.js",
+      "bytes": 328252,
+      "sha256": "5781e24fc298b037f8d27fb97cbcababc77e8fdbd194f6a416ca529f91ea5f42"
+    },
+    {
+      "file": "monarch.global.min.js",
+      "source": "https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/monarch/global.min.js",
+      "bytes": 17221,
+      "sha256": "67c1176b7cb98dc074ce47164d54b46b44aae33a95c0936d90ead51c345a77f5"
+    },
+    {
+      "file": "skeleton.css",
+      "source": "https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/skeleton.css",
+      "bytes": 9245,
+      "sha256": "dc630edbd815c35342e3a31ffa016384f0449a7b3d0f24088ee382a0fb7a3a29"
+    },
+    {
+      "file": "monarch.css",
+      "source": "https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/monarch/theme.css",
+      "bytes": 15310,
+      "sha256": "26069600025671df4fb01049f9bb17728fa0a62567ab88511f93fc4e1a7f3902"
+    },
+    {
+      "file": "palette.css",
+      "source": "https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/monarch/palettes/purple.css",
+      "bytes": 3000,
+      "sha256": "83d92f7931c6c1b8a4f12385d985c55ddeeb1f992d74feef6b9fe8e85e16a121"
+    },
+    {
+      "file": "LICENSE.md",
+      "source": "https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/LICENSE.md",
+      "bytes": 1066,
+      "sha256": "000882c713ee4c9729c7eeafbebb04a98a633517c2e95f1258fc488853124df3"
+    }
+  ]
+}

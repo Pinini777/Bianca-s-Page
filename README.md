@@ -13,7 +13,7 @@ This web application was born from the desire to accompany a special person in e
 -   **Jardín de cartas:** A paper-and-sage visual identity shared by the welcome, emotions, verse and schedule views.
 -   **Memory Cards:** Tap or use the keyboard to turn from the selected illustration through shared photographs and back. Motion follows the device's reduced-motion preference.
 -   **Random Verses:** A curated collection of biblical promises for each situation.
--   **Weekly Schedule:** Shared weekday/time events synchronized through Firestore, with an explicitly read-only local fallback when the cloud is unavailable.
+-   **Weekly Schedule:** A locally packaged FullCalendar Standard 7.1.5 agenda with day, week and list views, overlapping activities, keyboard/touch controls and Firestore synchronization. The cloud fallback remains explicitly read-only.
 -   **Responsive:** Mobile and desktop layouts, with keyboard controls and reduced-motion support.
 -   **Distraction-Free:** A clean, minimalist experience focused on peace.
 
@@ -34,6 +34,7 @@ This project is a Modern Web App built with current standards:
 -   **HTML5 Semantic**
 -   **CSS3** (Variables, Grid, Flexbox, Animations)
 -   **JavaScript ES6+** (Native Modules)
+-   **FullCalendar Standard 7.1.5** (local global bundle and theme, MIT; no runtime calendar CDN or bundler)
 -   **Firebase** (Firestore for real-time synchronization)
 -   Hosting on **GitHub Pages**
 
@@ -57,6 +58,14 @@ Firebase client configuration identifies the project; it is not a substitute for
 The memory deck uses local web copies listed in `js/memories.js`; the original photographs remain outside the repository. Copies are resized and re-encoded without EXIF/location metadata. The selected beard-and-mustache illustration is the first card and returns naturally after the photo cycle; there is no separate return button. The next two photographs peek out underneath it, loading only those previews rather than downloading the complete album at startup.
 
 **Static assets are not private storage.** If the repository or website is published, anyone with access can download its photographs. Removing metadata does not make visible people or places anonymous. This redesign and its new photographs are local-only until the owner explicitly authorizes publication; existing hosting links do not imply that these changes are live.
+
+## Using the renewed agenda
+
+The phone layout starts with one day; desktop starts with the week. Week columns retain a readable width inside a horizontally scrollable grid, while the date/view controls stay outside the scrolling area. Overlapping activities sit side by side rather than hiding each other. Use touch, the scrollbar or the focused grid's arrow keys to explore the week. Use **Día**, **Semana** or **Lista**, navigate with **Anterior**, **Siguiente** and **Hoy**, then open an activity to edit it. **Nueva actividad** preserves the selected weekday, including in week/list views. The five stored color names and their visible swatches retain their original meanings.
+
+This remains a **recurring weekly routine**, not a dated appointment database. Dates locate the visible week; saving an activity keeps the existing weekday and local-wall-clock fields. Editing or deleting it changes the weekly activity, not one dated occurrence. There is no data migration, drag-to-save operation or offline write queue. Failed writes preserve the draft; library loading failure leaves the devotional usable and offers a page reload.
+
+The local vendor [provenance and checksum manifest](vendor/fullcalendar-7.1.5/README.md) documents the pinned Standard bundle, theme and licenses. Premium/Scheduler plugins are not used. The application does not depend on FullCalendar's generated CSS class names: tests use accessible roles/labels and application-owned event hooks.
 
 ## Local Installation (For Developers)
 

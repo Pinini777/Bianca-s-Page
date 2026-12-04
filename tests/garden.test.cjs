@@ -24,10 +24,10 @@ test('Garden navigation and real views remain usable at mobile, tablet and deskt
       await page.locator('#back-btn').click();
       assert.equal(await page.locator('#emotions-section').isVisible(), true);
       await page.locator('header nav a[href="#schedule"]').click();
-      assert.equal(await page.locator('.time-slot').count(), 24);
-      await page.locator('#view-week-btn').click();
-      assert.equal(await page.locator('#weekly-header').isVisible(), true);
-      await page.locator('#view-day-btn').click();
+      assert.ok(await page.locator('#agenda-calendar [role="table"]').count());
+      await page.getByRole('tab', { name: 'Vista semanal' }).click();
+      assert.equal(await page.getByRole('tab', { name: 'Vista semanal' }).getAttribute('aria-selected'), 'true');
+      await page.getByRole('tab', { name: 'Vista diaria' }).click();
       await page.locator('#add-event-btn').click();
       assert.equal(await page.locator('#event-form').isVisible(), true);
       await page.locator('#cancel-event-btn').click();

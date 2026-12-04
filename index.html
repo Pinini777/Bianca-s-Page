@@ -6,6 +6,12 @@
     <title>Mochi's Page</title>
     <meta name="description" content="Un refugio de paz y promesas bíblicas para ti.">
     
+    <!-- Locally packaged calendar engine and styles -->
+    <link rel="stylesheet" href="vendor/fullcalendar-7.1.5/skeleton.css">
+    <link rel="stylesheet" href="vendor/fullcalendar-7.1.5/monarch.css">
+    <link rel="stylesheet" href="vendor/fullcalendar-7.1.5/palette.css">
+    <script defer src="vendor/fullcalendar-7.1.5/fullcalendar.global.min.js"></script>
+    <script id="calendar-theme-script" defer src="vendor/fullcalendar-7.1.5/monarch.global.min.js" onerror="this.dataset.failed = 'true'"></script>
     <!-- Styles -->
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/schedule.css">
@@ -59,55 +65,41 @@
 
     <!-- Schedule Section -->
     <section id="schedule-section" class="view hidden" tabindex="-1">
+        <div class="agenda-heading">
+            <p class="garden-note">Tiempo compartido</p>
+            <h2 class="section-title">Nuestra agenda</h2>
+            <p class="section-description">Una rutina semanal para organizarnos. Las actividades se repiten cada semana, en tu hora local.</p>
+        </div>
         <div class="schedule-container">
             <header class="schedule-header">
-                <button id="schedule-back-btn" class="btn-icon" aria-label="Volver">←</button>
-                <button id="home-btn-schedule" class="btn-icon" aria-label="Volver al inicio">
-                    <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />
-                    </svg>
-                </button>
-                <div class="view-selector">
-                    <button id="view-day-btn" class="view-btn active">Día</button>
-                    <button id="view-week-btn" class="view-btn">Semana</button>
+                <div class="agenda-navigation">
+                    <button id="schedule-back-btn" type="button" class="btn-icon" aria-label="Volver">←</button>
+                    <button id="home-btn-schedule" type="button" class="btn-icon" aria-label="Volver al inicio">
+                        <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />
+                        </svg>
+                    </button>
                 </div>
-                <div class="date-display hidden-mobile">
-                    <span id="current-day-name">Lunes</span>
-                    <span id="current-time">12:00</span>
-                </div>
-                <button id="add-event-btn" class="btn-primary-small">+ Nuevo</button>
+                <div class="date-display"><span id="current-day-name"></span><span id="current-time"></span></div>
+                <button id="add-event-btn" type="button" class="btn-primary-small">+ Nueva actividad</button>
             </header>
-            
-            <!-- Daily Navigation (Visible in Daily View) -->
-            <div id="daily-nav" class="week-nav">
-                <button id="prev-day" class="nav-arrow">&lt;</button>
-                <div id="days-row" class="days-row">
-                    <!-- JS will fill days: Lun, Mar, Mie... -->
+            <div class="agenda-toolbar">
+                <div class="agenda-pagination" role="group" aria-label="Navegar por la agenda">
+                    <button id="agenda-prev-btn" type="button" aria-label="Anterior">‹</button>
+                    <button id="agenda-next-btn" type="button" aria-label="Siguiente">›</button>
+                    <button id="agenda-today-btn" type="button">Hoy</button>
                 </div>
-                <button id="next-day" class="nav-arrow">&gt;</button>
-            </div>
-
-            <!-- Weekly Header (Visible in Weekly View) -->
-            <div id="weekly-header" class="weekly-header hidden">
-                <div class="time-col-header"></div>
-                <div class="day-col-header">Dom</div>
-                <div class="day-col-header">Lun</div>
-                <div class="day-col-header">Mar</div>
-                <div class="day-col-header">Mié</div>
-                <div class="day-col-header">Jue</div>
-                <div class="day-col-header">Vie</div>
-                <div class="day-col-header">Sáb</div>
-            </div>
-
-            <div class="schedule-grid-wrapper">
-                <div class="time-column">
-                    <!-- JS will fill times: 06:00, 07:00... -->
-                </div>
-                <div class="events-column" id="events-container">
-                    <!-- Events will be placed here absolutely -->
-                    <div id="current-time-line" class="time-line"></div>
+                <h3 id="agenda-range-title">Agenda semanal</h3>
+                <div id="agenda-views" role="tablist" aria-label="Vista de la agenda">
+                    <button type="button" role="tab" data-agenda-view="timeGridDay" aria-label="Vista diaria" aria-controls="agenda-calendar" aria-selected="true">Día</button>
+                    <button type="button" role="tab" data-agenda-view="timeGridWeek" aria-label="Vista semanal" aria-controls="agenda-calendar" aria-selected="false">Semana</button>
+                    <button type="button" role="tab" data-agenda-view="listWeek" aria-label="Vista de lista" aria-controls="agenda-calendar" aria-selected="false">Lista</button>
                 </div>
             </div>
+            <div class="agenda-calendar-viewport" role="region" aria-label="Grilla de actividades" tabindex="-1">
+                <div id="agenda-calendar" aria-label="Agenda semanal compartida"></div>
+            </div>
+            <p class="agenda-week-hint">Deslizá la semana para ver todos los días, o elegí Día o Lista.</p>
         </div>
     </section>
 
@@ -122,7 +114,7 @@
             </div>
 
             <div class="form-group">
-                <label for="event-day">Día</label>
+                <label for="event-day">Se repite cada</label>
                 <select id="event-day">
                     <option value="0">Domingo</option>
                     <option value="1">Lunes</option>

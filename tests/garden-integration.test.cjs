@@ -42,7 +42,7 @@ test('keyboard navigation preserves the deck and reduced motion cancels animatio
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.waitForFunction(() => document.querySelector('.memory-card').getAnimations().length === 0);
         await page.locator('header nav a[href="#schedule"]').click();
-        assert.equal(await page.locator('.time-slot').count(), 24);
+        assert.ok(await page.locator('#agenda-calendar [role="table"]').count());
         await page.locator('header nav a[href="#welcome"]').click();
         await card.focus();
         await page.keyboard.press('Enter');
@@ -77,7 +77,7 @@ test('all four real views remain reachable without Advent navigation', async () 
         assert.notEqual(await page.locator('#verse-text').innerText(), '');
         await page.locator('header nav a[href="#schedule"]').click();
         assert.equal(await page.locator('#schedule-section').isVisible(), true);
-        assert.equal(await page.locator('.time-slot').count(), 24);
+        assert.ok(await page.locator('#agenda-calendar [role="table"]').count());
         assert.equal(await page.locator('a, button').filter({ hasText: /adviento/i }).count(), 0);
     });
 });

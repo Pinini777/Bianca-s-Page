@@ -1,14 +1,7 @@
-/* Navigation controls and garden surfaces for the real time grid. */
-.top-left, #home-btn-schedule { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-soft); border-radius: 50%; background: white; color: var(--color-text-main); }
+.top-left, #home-btn-schedule, #schedule-back-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-soft); border-radius: 50%; background: white; color: var(--color-text-main); }
 .top-left { position: absolute; left: 0; top: 0; }
 .home-icon { display: block; width: 1.35rem; height: 1.35rem; fill: currentColor; }
 .color-radio { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 .color-radio input { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; }
 .color-radio input:focus-visible + .swatch { outline: 3px solid #35694b; outline-offset: 3px; }
-#schedule-section { width: min(100% - 96px, 1144px); padding: 38px 0 70px; overflow: visible; }
-.schedule-container { height: min(76vh, 820px); min-height: 480px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 28px #a8758517; }
-.schedule-header, .week-nav { background: #eaf1e9; }
-.view-btn, .nav-arrow, .day-tab, .btn-icon { min-width: 44px; min-height: 44px; }
-.view-btn.active, .day-tab.active { background: var(--garden-sage); color: white; }
-.glass-modal { border: 1px solid var(--border-soft); background: white; color: var(--color-text-main); max-height: 90vh; overflow-y: auto; }
-@media (max-width: 700px) { #schedule-section { width: calc(100% - 40px); padding: 28px 0 50px; } .verse-container { padding-top: 55px; } }
+@media (max-width: 700px) { .verse-container { padding-top: 55px; } }
