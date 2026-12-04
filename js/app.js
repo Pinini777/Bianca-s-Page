@@ -1,6 +1,7 @@
 import { emotions } from './data.js';
 import { initSchedule, scrollToCurrentTime } from './schedule.js';
 import { initPhotoDeck } from './photo-deck.js';
+import { updateVerseArt } from './verse-art.js';
 
 const sections = {
     welcome: document.getElementById('welcome-section'),
@@ -69,6 +70,7 @@ function showRandomVerse(emotion) {
     lastVerse.set(id, index);
     verseText.textContent = `"${verses[index].text}"`;
     verseReference.textContent = verses[index].reference;
+    updateVerseArt();
     verseText.style.opacity = '1';
     verseReference.style.opacity = '1';
 }

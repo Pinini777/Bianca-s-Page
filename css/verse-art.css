@@ -1,0 +1,16 @@
+.verse-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(20px, 4vw, 56px);
+}
+.verse-layout .verse-card { width: 100%; min-width: 0; }
+.verse-art { width: 100%; margin: 0; aspect-ratio: 1; }
+.verse-art[hidden] { display: none; }
+.verse-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.verse-layout:has(.verse-art[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.verse-layout:has(.verse-art[hidden]) .verse-card { justify-self: center; }
+@media (max-width: 900px) {
+    .verse-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .verse-art { width: min(70vw, 260px); justify-self: center; }
+}
