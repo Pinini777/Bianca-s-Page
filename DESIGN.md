@@ -8,9 +8,9 @@ The layout stacks on narrow screens. Native links and buttons retain keyboard be
 
 ## Memory deck
 
-The illustration is the first card, followed by 150 supplied photographs and a return to the illustration. One tilted paper card with two quiet stacked edges replaces the original static frame; do not wrap it in another raised frame. Images use `object-fit: contain` in a stable 4:5 area, preserving faces and original composition. A 240ms paper-turn animation responds only to activation; reset, a newer activation or a reduced-motion preference change cancels an active animation. Revision tokens prevent old decodes from replacing newer intent. The current card is announced and a separate control restores the illustration.
+The selected beard-and-mustache illustration (`assets/illustrations/couple-light-beard-v2.png`) is the first card, followed by 150 supplied photographs and a natural return to that illustration. The next two real photographs peek12px and24px below the top paper card, with quiet alternating angles; do not wrap the deck in another raised frame. Preview layers are decorative and never intercept clicks or keyboard focus. The full active image uses `object-fit: contain` in a stable4:5 area, preserving faces and original composition; only the small underlying preview strips are cropped. A240ms paper-turn animation responds only to activation; a newer activation or a reduced-motion preference change cancels an active animation. Revision tokens prevent old decodes from replacing newer intent. The current card is announced; cycling returns to the selected illustration without a separate return control.
 
-Photo originals remain untouched outside the repository. Sanitized JPEG copies (longest edge at most1280px, no EXIF/XMP) total29.3MB, but startup only preloads the next image. This is not access control: publishing static photographs requires separate explicit authorization. No Advent content or private-storage claim is included.
+Photo originals remain untouched outside the repository. Sanitized JPEG copies (longest edge at most1280px, no EXIF/XMP) total29.3MB, but startup only loads the next two preview images. This is not access control: publishing static photographs requires separate explicit authorization. No Advent content or private-storage claim is included.
 
 ## Design self-check
 

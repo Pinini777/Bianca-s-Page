@@ -4,7 +4,7 @@ const { withPage } = require('./browser-helpers.cjs');
 
 const imageSource = page => page.locator('.memory-card img').getAttribute('src');
 
-test('latest card intent wins reverse decoding and reset cancels a pending failure', async () => {
+test('latest card intent wins reverse decoding and ignores a stale failure', async () => {
     await withPage(async page => {
         await page.evaluate(() => {
             window.pendingDecodes = [];
@@ -22,10 +22,12 @@ test('latest card intent wins reverse decoding and reset cancels a pending failu
         await page.waitForTimeout(100);
         assert.match(await imageSource(page), /memory-002/);
         await card.click();
-        await page.getByRole('button', { name: /volver a la ilustración/i }).click();
+        await card.click();
+        await page.evaluate(() => window.pendingDecodes[3].resolve());
+        await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('memory-004'));
         await page.evaluate(() => window.pendingDecodes[2].reject(new Error('Broken fixture image')));
         await page.waitForTimeout(100);
-        assert.match(await imageSource(page), /BIANCAPINOINICIO/);
+        assert.match(await imageSource(page), /memory-004/);
         assert.doesNotMatch(await page.locator('.photo-deck__status').innerText(), /No se pudo/);
     });
 });
@@ -55,7 +57,7 @@ test('initial photo requests are bounded and a broken image restores the illustr
         assert.ok(requests <= 1, `Initial photo requests: ${requests}`);
         await page.locator('.memory-card').click();
         await page.waitForFunction(() => document.querySelector('.photo-deck__status').textContent.includes('No se pudo'));
-        assert.match(await imageSource(page), /BIANCAPINOINICIO/);
+        assert.match(await imageSource(page), /couple-light-beard-v2/);
     }, { beforeNavigation: async page => {
         page.on('request', request => { if (request.url().includes('/assets/memories/')) requests++; });
         await page.route('**/js/memories.js', route => route.fulfill({

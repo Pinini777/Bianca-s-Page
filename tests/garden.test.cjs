@@ -8,7 +8,7 @@ test('Garden navigation and real views remain usable at mobile, tablet and deskt
       await page.setViewportSize({ width, height: 900 });
       await page.goto('http://bianca.test/#welcome');
       await page.locator('header nav a[href="#welcome"]').waitFor();
-      assert.equal(await page.locator('#photo-deck img').getAttribute('src'), 'BIANCAPINOINICIO.jpg');
+      assert.equal(await page.locator('#photo-deck img').getAttribute('src'), 'assets/illustrations/couple-light-beard-v2.png');
       for (const [link, section] of [['#emotions', '#emotions-section'], ['#schedule', '#schedule-section'], ['#welcome', '#welcome-section']]) {
         await page.locator(`header nav a[href="${link}"]`).click();
         assert.equal(await page.locator(section).isVisible(), true);

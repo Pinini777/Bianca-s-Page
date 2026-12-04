@@ -1,6 +1,22 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { withPage } = require('./browser-helpers.cjs');
+const illustrationSource = 'assets/illustrations/couple-light-beard-v2.png';
+
+test('the new beard illustration is the first card and there is no return control', async () => {
+    await withPage(async page => {
+        assert.equal(await page.locator('.memory-card img').getAttribute('src'), illustrationSource);
+        assert.ok(await page.locator('.memory-card img').evaluate(image => image.complete && image.naturalWidth > 0));
+        assert.equal(await page.getByRole('button', { name: /volver a la ilustración/i }).count(), 0);
+        assert.equal(await page.locator('#photo-deck button').count(), 1);
+    });
+});
+
+test('the static fallback also uses the new illustration', async () => {
+    await withPage(async page => {
+        assert.equal(await page.locator('#photo-deck img').getAttribute('src'), illustrationSource);
+    }, { beforeNavigation: page => page.route('**/js/app.js', route => route.abort()) });
+});
 
 test('the welcome view initializes one interactive deck automatically', async () => {
     await withPage(async page => {
@@ -9,7 +25,35 @@ test('the welcome view initializes one interactive deck automatically', async ()
     });
 });
 
-test('card animation follows reduced motion and is cancelled on reset', async () => {
+test('two real upcoming photos peek below the illustration without blocking the card', async () => {
+    let requests = 0;
+    await withPage(async page => {
+        const previews = page.locator('.photo-deck__preview');
+        assert.equal(await previews.count(), 2);
+        assert.ok(requests <= 2, `Initial photo requests: ${requests}`);
+        for (const width of [375, 1440]) {
+            await page.setViewportSize({ width, height: 1000 });
+            const front = await page.locator('.memory-card').boundingBox();
+            for (let i = 0; i < 2; i++) {
+                const preview = previews.nth(i);
+                assert.match(await preview.evaluate(el => el.style.backgroundImage), new RegExp(`memory-00${i + 1}`));
+                assert.equal(await preview.getAttribute('aria-hidden'), 'true');
+                assert.equal(await preview.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+                const behind = await preview.boundingBox();
+                const exposed = behind.y + behind.height - front.y - front.height;
+                assert.ok(exposed > 0 && exposed < 45, `Exposed photo edge: ${exposed}`);
+            }
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        }
+        await page.locator('.memory-card').click();
+        await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('memory-001'));
+        assert.match(await previews.first().evaluate(el => el.style.backgroundImage), /memory-002/);
+    }, { beforeNavigation: async page => {
+        page.on('request', request => { if (request.url().includes('/assets/memories/')) requests++; });
+    } });
+});
+
+test('card animation follows reduced motion', async () => {
     await withPage(async page => {
         const clickAndWait = async expected => {
             await page.locator('.memory-card').click();
@@ -20,10 +64,7 @@ test('card animation follows reduced motion and is cancelled on reset', async ()
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await clickAndWait('memory-002');
         assert.equal(await page.locator('.memory-card').evaluate(el => el.getAnimations().length), 1);
-        await page.locator('.photo-deck__reset').evaluate(el => el.click());
-        assert.equal(await page.locator('.memory-card').evaluate(el => el.getAnimations().length), 0);
-        assert.match(await page.locator('.memory-card img').getAttribute('src'), /BIANCAPINOINICIO/);
-        await clickAndWait('memory-001');
+        await clickAndWait('memory-003');
         await page.locator('.memory-card').evaluate(el => el.getAnimations().forEach(animation => animation.effect.updateTiming({ duration: 10000 })));
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.waitForFunction(() => document.querySelector('.memory-card').getAnimations().length === 0, null, { timeout: 1000 });
@@ -67,18 +108,22 @@ test('deck advances by click and keyboard and returns to illustration', async ()
         await mount(page);
         const card = page.locator('.memory-card');
         assert.equal(await card.count(), 1);
-        assert.match(await card.locator('img').getAttribute('src'), /BIANCAPINOINICIO/);
+        assert.match(await card.locator('img').getAttribute('src'), /couple-light-beard-v2/);
         await card.click();
         await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('memory-001'));
         await card.focus();
         await page.keyboard.press('Space');
         await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('memory-002'));
-        await page.getByRole('button', { name: /volver a la ilustración/i }).click();
-        assert.match(await card.locator('img').getAttribute('src'), /BIANCAPINOINICIO/);
-    });
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('couple-light-beard-v2'));
+        assert.match(await card.locator('img').getAttribute('src'), /couple-light-beard-v2/);
+    }, { beforeNavigation: page => page.route('**/js/memories.js', route => route.fulfill({
+        contentType: 'text/javascript',
+        body: "export const memories = [{ src: 'assets/memories/memory-001.jpg', alt: 'Recuerdo 1' }, { src: 'assets/memories/memory-002.jpg', alt: 'Recuerdo 2' }];"
+    })) });
 });
 
-test('a reset supersedes delayed decoding and repeated activation stays bounded', async () => {
+test('repeated activation settles on the latest photo after delayed decoding', async () => {
     await withPage(async page => {
         await mount(page);
         await page.evaluate(() => {
@@ -86,10 +131,10 @@ test('a reset supersedes delayed decoding and repeated activation stays bounded'
             HTMLImageElement.prototype.decode = function () { return new Promise(resolve => setTimeout(resolve, 300)).then(() => original.call(this)); };
             document.querySelector('.memory-card').click();
             document.querySelector('.memory-card').click();
-            document.querySelector('.photo-deck__reset').click();
+            document.querySelector('.memory-card').click();
         });
         await page.waitForTimeout(600);
-        assert.match(await page.locator('.memory-card img').getAttribute('src'), /BIANCAPINOINICIO/);
+        assert.match(await page.locator('.memory-card img').getAttribute('src'), /memory-003/);
     });
 });
 
@@ -98,14 +143,14 @@ test('two-photo fixture cycles back to illustration with bounded initial loading
     await withPage(async page => {
         await mount(page);
         await page.waitForTimeout(100);
-        assert.ok(photos <= 1);
+        assert.ok(photos <= 2);
         const card = page.locator('.memory-card');
         await card.click();
         await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('memory-001'));
         await card.click();
         await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('memory-002'));
         await card.click();
-        await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('BIANCAPINOINICIO'));
+        await page.waitForFunction(() => document.querySelector('.memory-card img').getAttribute('src').includes('couple-light-beard-v2'));
         assert.match(await page.locator('.photo-deck__status').textContent(), /ilustración/i);
     }, { beforeNavigation: async page => {
         page.on('request', request => { if (request.url().includes('/assets/memories/')) photos++; });
@@ -118,7 +163,7 @@ test('broken image returns to the illustration and announces the failure', async
         await mount(page);
         await page.locator('.memory-card').click();
         await page.waitForFunction(() => document.querySelector('.photo-deck__status').textContent.includes('No se pudo'));
-        assert.match(await page.locator('.memory-card img').getAttribute('src'), /BIANCAPINOINICIO/);
+        assert.match(await page.locator('.memory-card img').getAttribute('src'), /couple-light-beard-v2/);
     }, { beforeNavigation: async page => {
         await page.route('**/js/memories.js', route => route.fulfill({ contentType: 'text/javascript', body: `export const memories = [{src:'assets/memories/missing.jpg',alt:'Recuerdo'}];` }));
     } });

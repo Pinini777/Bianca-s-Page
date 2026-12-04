@@ -11,7 +11,7 @@ This web application was born from the desire to accompany a special person in e
 ## Features
 
 -   **Jardín de cartas:** A paper-and-sage visual identity shared by the welcome, emotions, verse and schedule views.
--   **Memory Cards:** Tap or use the keyboard to turn from the original illustration through shared photographs and back. Motion follows the device's reduced-motion preference.
+-   **Memory Cards:** Tap or use the keyboard to turn from the selected illustration through shared photographs and back. Motion follows the device's reduced-motion preference.
 -   **Random Verses:** A curated collection of biblical promises for each situation.
 -   **Weekly Schedule:** Shared weekday/time events synchronized through Firestore, with an explicitly read-only local fallback when the cloud is unavailable.
 -   **Responsive:** Mobile and desktop layouts, with keyboard controls and reduced-motion support.
@@ -54,7 +54,7 @@ Firebase client configuration identifies the project; it is not a substitute for
 
 ## Photograph privacy
 
-The memory deck uses local web copies listed in `js/memories.js`; the original photographs remain outside the repository. Copies are resized and re-encoded without EXIF/location metadata. The illustration is always the first card and can be restored explicitly. Only the next photograph is preloaded, rather than downloading the complete album at startup.
+The memory deck uses local web copies listed in `js/memories.js`; the original photographs remain outside the repository. Copies are resized and re-encoded without EXIF/location metadata. The selected beard-and-mustache illustration is the first card and returns naturally after the photo cycle; there is no separate return button. The next two photographs peek out underneath it, loading only those previews rather than downloading the complete album at startup.
 
 **Static assets are not private storage.** If the repository or website is published, anyone with access can download its photographs. Removing metadata does not make visible people or places anonymous. This redesign and its new photographs are local-only until the owner explicitly authorizes publication; existing hosting links do not imply that these changes are live.
 

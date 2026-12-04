@@ -1,6 +1,6 @@
 import { memories } from './memories.js';
 
-const illustration = { src: 'BIANCAPINOINICIO.jpg', alt: 'Ilustración de una pareja y un pájaro' };
+const illustration = { src: 'assets/illustrations/couple-light-beard-v2.png', alt: 'Ilustración de una pareja y un pájaro' };
 
 export function initPhotoDeck() {
     const host = document.querySelector('#photo-deck');
@@ -9,6 +9,14 @@ export function initPhotoDeck() {
     host.classList.add('photo-deck');
 
     const cards = [illustration, ...memories];
+    const stack = document.createElement('div');
+    stack.className = 'photo-deck__stack';
+    const previews = Array.from({ length: Math.min(2, memories.length) }, () => {
+        const preview = document.createElement('div');
+        preview.className = 'photo-deck__preview';
+        preview.setAttribute('aria-hidden', 'true');
+        return preview;
+    });
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'memory-card';
@@ -23,11 +31,8 @@ export function initPhotoDeck() {
     const status = document.createElement('p');
     status.className = 'photo-deck__status';
     status.setAttribute('aria-live', 'polite');
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.className = 'photo-deck__reset';
-    reset.textContent = 'Volver a la ilustración';
-    host.replaceChildren(button, status, reset);
+    stack.append(...previews, button);
+    host.replaceChildren(stack, status);
 
     let index = 0;
     let requested = 0;
@@ -50,6 +55,9 @@ export function initPhotoDeck() {
         index = i;
         image.src = cards[i].src;
         image.alt = cards[i].alt;
+        previews.forEach((preview, offset) => {
+            preview.style.backgroundImage = `url("${cards[(i + offset + 1) % cards.length].src}")`;
+        });
         status.textContent = message || (i === 0 ? 'Ilustración inicial' : `Recuerdo ${i} de ${memories.length}`);
         preload((i + 1) % cards.length);
     }
@@ -82,6 +90,5 @@ export function initPhotoDeck() {
             clearTimeout(timer);
         }
     });
-    reset.addEventListener('click', () => resetDeck());
     show(0);
 }
