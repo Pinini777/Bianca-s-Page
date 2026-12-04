@@ -21,8 +21,8 @@ button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid #35694b; outline-offset: 3px; }
 .site-header { width: min(100% - 96px, 1144px); min-height: 90px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--border-soft); }
-.brand { font: 23px var(--font-serif); text-decoration: none; white-space: nowrap; }
-.brand span { color: var(--garden-rose); font-size: 32px; vertical-align: middle; }
+.brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 23px var(--font-serif); text-decoration: none; white-space: nowrap; }
+.brand-heart { display: block; flex: none; width: 23px; height: 23px; fill: #f8e5ea; stroke: var(--garden-rose); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .site-header nav { display: flex; gap: 30px; flex-wrap: wrap; }
 .site-header nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; text-decoration: none; border-bottom: 2px solid transparent; }
 .site-header nav a[aria-current] { color: var(--garden-rose); border-color: var(--garden-rose); }
@@ -58,7 +58,6 @@ a { color: inherit; }
 .btn-text { border-color: transparent; }
 .verse-container { position: relative; padding: 30px 0; }
 .verse-card { max-width: 740px; margin: 0 auto; padding: 55px; text-align: center; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; box-shadow: 0 8px 28px #a8758517; }
-.verse-flower { color: var(--garden-sage); font-size: 45px; }
 .verse-card h2 { font: normal 38px var(--font-serif); margin: 10px 0 20px; }
 .verse-text { font: normal clamp(24px, 3vw, 34px)/1.45 var(--font-serif); margin: 35px 0 18px; }
 .verse-reference { color: var(--garden-sage); font-weight: bold; margin-bottom: 35px; }

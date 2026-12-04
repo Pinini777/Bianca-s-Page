@@ -37,3 +37,16 @@ test('Garden navigation and real views remain usable at mobile, tablet and deskt
     }
   });
 });
+
+
+test('brand uses a decorative heart and the verse card has no ornamental glyph', async () => {
+  await withPage(async page => {
+    const brand = page.getByRole('link', { name: "Mochi's Page" });
+    assert.equal(await brand.locator('svg[aria-hidden="true"]').count(), 1);
+    assert.equal(await brand.getAttribute('href'), '#welcome');
+    await page.locator('#start-btn').click();
+    await page.locator('.emotion-card').first().click();
+    assert.equal(await page.locator('.verse-flower').count(), 0);
+    assert.ok((await page.locator('#verse-text').textContent()).length > 0);
+  });
+});
